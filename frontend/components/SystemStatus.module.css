@@ -1,0 +1,35 @@
+.statusList {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.statusRow dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.statusRow dd {
+  font-weight: 700;
+}
+
+.ok {
+  color: var(--success);
+}
+
+.checking {
+  color: var(--pending);
+}
+
+.unavailable {
+  color: var(--error);
+}

@@ -1,0 +1,9 @@
+@NERQIA_ApiHostAddress = http://localhost:5080
+
+GET {{NERQIA_ApiHostAddress}}/api/health
+Accept: application/json
+
+###
+
+GET {{NERQIA_ApiHostAddress}}/api/health/database
+Accept: application/json
