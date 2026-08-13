@@ -1,0 +1,26 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.twoColumns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.formError {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid rgb(239 68 68 / 24%);
+  border-radius: var(--radius-2);
+  color: #b42318;
+  background: #fef3f2;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 520px) {
+  .twoColumns {
+    grid-template-columns: 1fr;
+  }
+}

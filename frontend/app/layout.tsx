@@ -1,15 +1,24 @@
 import type { Metadata } from "next";
+import { Geist } from "next/font/google";
 import "./globals.css";
 
+const geist = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
-  title: "NERQIA | Estado técnico",
-  description: "Validación técnica de la arquitectura base de NERQIA",
+  title: {
+    default: "NERQIA",
+    template: "%s | NERQIA",
+  },
+  description: "Plataforma web para la gestión de citas y atención médica.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es">
-      <body>{children}</body>
+      <body className={geist.variable}>{children}</body>
     </html>
   );
 }

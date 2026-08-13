@@ -1,0 +1,370 @@
+.page {
+  width: min(100%, 1240px);
+  margin: 0 auto;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.eyebrow {
+  margin-bottom: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.pageHeader h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.description {
+  max-width: 62ch;
+  margin-top: var(--space-3);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.primaryButton,
+.secondaryButton,
+.dangerButton,
+.textButton {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primaryButton {
+  border: 1px solid var(--brand-black);
+  color: var(--white);
+  background: var(--brand-black);
+}
+
+.secondaryButton,
+.textButton {
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  background: var(--white);
+}
+
+.dangerButton {
+  border: 1px solid var(--error);
+  color: var(--white);
+  background: var(--error);
+}
+
+.textButton {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: 0.8rem;
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled,
+.dangerButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: var(--space-6) 0 var(--space-4);
+}
+
+.search {
+  width: min(100%, 440px);
+  display: flex;
+  gap: var(--space-2);
+}
+
+.search input {
+  min-width: 0;
+  flex: 1;
+  height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2);
+  outline: none;
+  background: var(--white);
+}
+
+.search input:focus-visible {
+  border-color: var(--brand-black);
+  box-shadow: 0 0 0 3px rgb(10 10 10 / 10%);
+}
+
+.count {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.notice,
+.errorNotice {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-2);
+  font-size: 0.86rem;
+}
+
+.notice {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.errorNotice {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.tableCard {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-3);
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table th {
+  color: var(--text-secondary);
+  background: #fafafa;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr:hover {
+  background: #fcfcfc;
+}
+
+.identity {
+  display: grid;
+  gap: 3px;
+}
+
+.identity strong {
+  font-size: 0.9rem;
+}
+
+.identity span,
+.muted {
+  color: var(--text-secondary);
+  font-size: 0.79rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.chip,
+.inactiveChip {
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.chip {
+  color: var(--text-primary);
+  background: var(--background);
+}
+
+.inactiveChip {
+  color: var(--text-secondary);
+  background: #f3f4f6;
+  text-decoration: line-through;
+}
+
+.rowActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.mobileCards {
+  display: none;
+}
+
+.mobileCard {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-3);
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.empty,
+.loading {
+  min-height: 260px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.empty h2 {
+  color: var(--text-primary);
+  font-size: 1.2rem;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.fullField {
+  grid-column: 1 / -1;
+}
+
+.specialties {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2);
+}
+
+.specialties legend {
+  padding: 0 var(--space-2);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.checkbox {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+}
+
+.checkbox input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--brand-black);
+}
+
+.checkbox:has(input:disabled) {
+  color: var(--text-disabled);
+}
+
+.fieldError {
+  color: var(--error);
+  font-size: 0.78rem;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.confirmCopy {
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+@media (max-width: 900px) {
+  .desktopTable {
+    display: none;
+  }
+
+  .mobileCards {
+    display: grid;
+    gap: var(--space-3);
+  }
+}
+
+@media (max-width: 620px) {
+  .pageHeader,
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .pageHeader .primaryButton {
+    width: 100%;
+  }
+
+  .search {
+    width: 100%;
+  }
+
+  .formGrid,
+  .specialties {
+    grid-template-columns: 1fr;
+  }
+
+  .formActions {
+    flex-direction: column-reverse;
+  }
+
+  .formActions button {
+    width: 100%;
+  }
+
+  .rowActions {
+    justify-content: stretch;
+  }
+
+  .rowActions button {
+    flex: 1;
+  }
+}

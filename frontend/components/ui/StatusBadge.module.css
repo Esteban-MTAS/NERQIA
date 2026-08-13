@@ -1,0 +1,20 @@
+.active,
+.inactive {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.active {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.inactive {
+  color: #991b1b;
+  background: #fee2e2;
+}

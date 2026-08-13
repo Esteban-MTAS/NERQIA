@@ -16,7 +16,7 @@ Entity Framework Core
 SQL Server
 ```
 
-Componentes preparados: ASP.NET Core Identity, roles oficiales, Swagger/OpenAPI, NUnit, Selenium WebDriver, Docker, n8n y la futura integración oficial con WhatsApp.
+Componentes disponibles: ASP.NET Core Identity, registro público de pacientes, login/logout seguro con JWT, roles oficiales, Swagger/OpenAPI, NUnit y Selenium WebDriver. Docker, n8n y la futura integración oficial con WhatsApp permanecen preparados para sus módulos.
 
 ## Tecnologías y versiones base
 
@@ -62,7 +62,7 @@ La configuración de desarrollo usa estos puertos:
 - SQL Server local: instancia predeterminada `localhost` con autenticación integrada.
 - n8n opcional: `http://localhost:5678`.
 
-El frontend admite `NEXT_PUBLIC_API_URL`. La API admite `ConnectionStrings__DefaultConnection` y orígenes CORS mediante configuración jerárquica de ASP.NET Core.
+El frontend admite `NEXT_PUBLIC_API_URL`. La API admite `ConnectionStrings__DefaultConnection`, `Jwt__Key` y orígenes CORS mediante configuración jerárquica de ASP.NET Core. `Jwt__Key` es obligatorio, debe tener al menos 32 caracteres y debe proporcionarse mediante variable de entorno o un almacén local de secretos; nunca debe versionarse.
 
 Los archivos `.env` reales, credenciales, tokens y cadenas sensibles no se versionan. Los archivos `.env.example` solo documentan nombres de variables.
 
@@ -83,7 +83,9 @@ La migración inicial contiene únicamente la infraestructura de Identity y los 
 
 ```powershell
 dotnet restore
+$env:Jwt__Key = "<clave-local-segura-de-al-menos-32-caracteres>"
 dotnet run --project backend/NERQIA.Api
+Remove-Item Env:Jwt__Key
 ```
 
 Validaciones técnicas:
@@ -100,7 +102,7 @@ npm install
 npm run dev
 ```
 
-Abrir `http://localhost:3100`. La página técnica debe mostrar `Frontend: OK` y `API: OK` cuando el backend esté activo.
+Abrir `http://localhost:3100`. Las rutas funcionales del Módulo 03 son `/registro`, `/login` e `/inicio` (esta última requiere autenticación).
 
 ## Pruebas
 
@@ -138,4 +140,4 @@ SQL Server se mantiene local para no reemplazar una instalación funcional. Cons
 
 ## Estado funcional
 
-La arquitectura y los endpoints técnicos no representan historias de usuario terminadas. Registro, login, catálogos médicos, citas, historial, ARS, paneles y WhatsApp funcional pertenecen a módulos posteriores.
+HU-01 (registro de paciente) y HU-02 (inicio de sesión, logout y acceso por roles) están implementadas. Catálogos médicos, citas, historial, ARS, paneles funcionales y WhatsApp permanecen fuera del Módulo 03.

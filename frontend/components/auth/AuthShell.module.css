@@ -1,0 +1,157 @@
+.page {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(360px, 0.9fr) minmax(520px, 1.1fr);
+  background: var(--surface);
+}
+
+.identity {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-8);
+  overflow: hidden;
+  color: var(--white);
+  background:
+    radial-gradient(circle at 82% 20%, rgb(255 255 255 / 10%), transparent 28%),
+    radial-gradient(circle at 16% 86%, rgb(255 255 255 / 7%), transparent 30%),
+    var(--brand-black);
+}
+
+.identity :global(a) {
+  color: var(--white);
+}
+
+.identity :global(img) {
+  padding: 4px;
+  border-radius: var(--radius-2);
+  background: var(--white);
+}
+
+.identityCopy {
+  max-width: 520px;
+}
+
+.identityEyebrow,
+.eyebrow {
+  margin-bottom: var(--space-3);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.identityEyebrow {
+  color: rgb(255 255 255 / 62%);
+}
+
+.identityCopy h2 {
+  max-width: 12ch;
+  font-size: clamp(2.25rem, 4.4vw, 4.5rem);
+  line-height: 1.03;
+  letter-spacing: -0.045em;
+}
+
+.identityCopy > p:last-child {
+  max-width: 46ch;
+  margin-top: var(--space-5);
+  color: rgb(255 255 255 / 65%);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.securityNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: rgb(255 255 255 / 64%);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.securityNote > span {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 50%;
+  color: var(--white);
+}
+
+.securityNote strong {
+  display: block;
+  color: var(--white);
+  font-weight: 600;
+}
+
+.formArea {
+  display: grid;
+  place-items: center;
+  padding: var(--space-7) clamp(var(--space-5), 7vw, 112px);
+}
+
+.formCard {
+  width: min(100%, 560px);
+}
+
+.mobileBrand {
+  display: none;
+}
+
+.header {
+  margin-bottom: var(--space-6);
+}
+
+.eyebrow {
+  color: var(--text-secondary);
+}
+
+.header h1 {
+  font-size: clamp(2rem, 3vw, 2.6rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.header > p:last-child {
+  margin-top: var(--space-3);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.footer {
+  margin-top: var(--space-5);
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.footer a {
+  color: var(--text-primary);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 920px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+
+  .identity {
+    display: none;
+  }
+
+  .formArea {
+    min-height: 100svh;
+    align-content: center;
+    gap: var(--space-7);
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .mobileBrand {
+    width: min(100%, 560px);
+    display: block;
+  }
+}

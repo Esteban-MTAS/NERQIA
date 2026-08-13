@@ -1,5 +1,16 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Text;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using NERQIA.Api.Authentication;
+using NERQIA.Api.MedicalCatalog;
+using NERQIA.Application.Authentication;
 using NERQIA.Infrastructure;
+using NERQIA.Infrastructure.Authentication;
 using NERQIA.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,15 +28,72 @@ if (allowedOrigins.Length == 0)
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddAuthentication();
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer();
+builder.Services
+    .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtOptions>>((options, jwtOptionsAccessor) =>
+    {
+        var jwtOptions = jwtOptionsAccessor.Value;
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtOptions.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwtOptions.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Key)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = "name",
+            RoleClaimType = "role"
+        };
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                context.Token = context.Request.Cookies[AuthenticationCookie.Name];
+                return Task.CompletedTask;
+            },
+            OnTokenValidated = async context =>
+            {
+                var userId = context.Principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+                var sessionId = context.Principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+                var authenticationService = context.HttpContext.RequestServices
+                    .GetRequiredService<IAuthenticationService>();
+
+                if (string.IsNullOrWhiteSpace(userId)
+                    || string.IsNullOrWhiteSpace(sessionId)
+                    || !await authenticationService.IsSessionActiveAsync(
+                        userId,
+                        sessionId,
+                        context.HttpContext.RequestAborted))
+                {
+                    context.Fail("The authentication session is no longer active.");
+                }
+            }
+        };
+    });
 builder.Services.AddAuthorization();
+builder.Services.AddRateLimiter(options =>
+    options.AddFixedWindowLimiter("authentication", limiter =>
+    {
+        limiter.PermitLimit = 10;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+    }));
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(frontendCorsPolicy, policy =>
         policy
             .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
-            .AllowAnyMethod());
+            .AllowAnyMethod()
+            .AllowCredentials());
 });
 
 var app = builder.Build();
@@ -37,8 +105,12 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(frontendCorsPolicy);
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapAuthenticationEndpoints();
+app.MapMedicalCatalogEndpoints();
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }))
     .WithName("GetHealth")

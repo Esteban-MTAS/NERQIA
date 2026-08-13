@@ -1,0 +1,175 @@
+.shell {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  background: var(--background);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border-right: 1px solid var(--border);
+  background: var(--white);
+}
+
+.sectionLabel {
+  margin-top: var(--space-3);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.navigation {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.link,
+.activeLink {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: color 180ms ease, background 180ms ease;
+}
+
+.link {
+  color: var(--text-secondary);
+}
+
+.link:hover {
+  color: var(--text-primary);
+  background: var(--background);
+}
+
+.activeLink {
+  color: var(--white);
+  background: var(--brand-black);
+}
+
+.account {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.account span {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.account small {
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+}
+
+.account button,
+.centered button {
+  min-height: 40px;
+  margin-top: var(--space-3);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2);
+  color: var(--text-primary);
+  background: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main {
+  min-width: 0;
+  padding: clamp(var(--space-5), 4vw, var(--space-7));
+}
+
+.centered {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.centered h1 {
+  color: var(--text-primary);
+}
+
+.loader {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--brand-black);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .shell {
+    display: block;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    padding: var(--space-3) var(--space-4);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sectionLabel,
+  .account span,
+  .account small {
+    display: none;
+  }
+
+  .navigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .link,
+  .activeLink {
+    justify-content: center;
+  }
+
+  .account {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-4);
+    padding: 0;
+    border: 0;
+  }
+
+  .account button {
+    margin: 0;
+  }
+
+  .main {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    animation-duration: 1.5s;
+  }
+}
