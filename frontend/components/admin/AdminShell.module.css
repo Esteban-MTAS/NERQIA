@@ -143,12 +143,17 @@
   }
 
   .navigation {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: var(--space-1);
   }
 
   .link,
   .activeLink {
     justify-content: center;
+    flex: 1 1 30%;
+    min-width: 6.5rem;
   }
 
   .account {

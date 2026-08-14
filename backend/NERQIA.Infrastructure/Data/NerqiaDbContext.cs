@@ -16,6 +16,20 @@ public sealed class NerqiaDbContext(
 
     public DbSet<DoctorSpecialty> DoctorSpecialties => Set<DoctorSpecialty>();
 
+    public DbSet<DoctorAvailability> DoctorAvailabilities => Set<DoctorAvailability>();
+
+    public DbSet<Appointment> Appointments => Set<Appointment>();
+
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
+    public DbSet<Consultation> Consultations => Set<Consultation>();
+
+    public DbSet<ArsProvider> ArsProviders => Set<ArsProvider>();
+
+    public DbSet<ArsPlan> ArsPlans => Set<ArsPlan>();
+
+    public DbSet<PatientInsurance> PatientInsurances => Set<PatientInsurance>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -28,6 +42,8 @@ public sealed class NerqiaDbContext(
             entity.Property(user => user.LastName)
                 .HasMaxLength(80)
                 .IsRequired();
+            entity.Property(user => user.IsActive)
+                .HasDefaultValue(true);
         });
 
         builder.Entity<Doctor>(entity =>
@@ -71,10 +87,172 @@ public sealed class NerqiaDbContext(
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        builder.Entity<DoctorAvailability>(entity =>
+        {
+            entity.ToTable("DoctorAvailabilities", table =>
+                table.HasCheckConstraint(
+                    "CK_DoctorAvailabilities_ValidRange",
+                    "[EndsAt] > [StartsAt]"));
+            entity.HasKey(availability => availability.Id);
+            entity.Property(availability => availability.StartsAt).HasPrecision(0);
+            entity.Property(availability => availability.EndsAt).HasPrecision(0);
+            entity.HasIndex(availability => new { availability.DoctorId, availability.StartsAt })
+                .IsUnique();
+            entity.HasOne(availability => availability.Doctor)
+                .WithMany(doctor => doctor.Availabilities)
+                .HasForeignKey(availability => availability.DoctorId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<Appointment>(entity =>
+        {
+            entity.ToTable("Appointments", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_Appointments_ValidRange",
+                    "[EndsAt] > [StartsAt]");
+                table.HasCheckConstraint(
+                    "CK_Appointments_Cancellation",
+                    "([Status] = 1 AND [CancelledAt] IS NOT NULL) OR ([Status] <> 1 AND [CancelledAt] IS NULL)");
+            });
+            entity.HasKey(appointment => appointment.Id);
+            entity.Property(appointment => appointment.PatientUserId)
+                .HasMaxLength(450)
+                .IsRequired();
+            entity.Property(appointment => appointment.StartsAt).HasPrecision(0);
+            entity.Property(appointment => appointment.EndsAt).HasPrecision(0);
+            entity.Property(appointment => appointment.CreatedAt).HasPrecision(0);
+            entity.Property(appointment => appointment.CancelledAt).HasPrecision(0);
+            entity.Property(appointment => appointment.CheckedInAt).HasPrecision(0);
+            entity.Property(appointment => appointment.ConsultationStartedAt).HasPrecision(0);
+            entity.Property(appointment => appointment.CompletedAt).HasPrecision(0);
+            entity.Property(appointment => appointment.NoShowAt).HasPrecision(0);
+            entity.Property(appointment => appointment.RescheduledAt).HasPrecision(0);
+            entity.Property(appointment => appointment.RowVersion).IsRowVersion();
+            entity.Property(appointment => appointment.Status).HasConversion<int>();
+            entity.HasIndex(appointment => appointment.PatientUserId);
+            entity.HasIndex(appointment => new { appointment.DoctorId, appointment.StartsAt })
+                .IsUnique()
+                .HasFilter("[Status] IN (0, 3, 4)");
+            entity.HasIndex(appointment => appointment.AvailabilityId)
+                .IsUnique()
+                .HasFilter("[Status] IN (0, 3, 4)");
+            entity.HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(appointment => appointment.PatientUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(appointment => appointment.Doctor)
+                .WithMany(doctor => doctor.Appointments)
+                .HasForeignKey(appointment => appointment.DoctorId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(appointment => appointment.Specialty)
+                .WithMany(specialty => specialty.Appointments)
+                .HasForeignKey(appointment => appointment.SpecialtyId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(appointment => appointment.Availability)
+                .WithMany(availability => availability.Appointments)
+                .HasForeignKey(appointment => appointment.AvailabilityId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<OutboxMessage>(entity =>
+        {
+            entity.ToTable("OutboxMessages");
+            entity.HasKey(message => message.Id);
+            entity.Property(message => message.OccurredAt).HasPrecision(0);
+            entity.Property(message => message.ProcessedAt).HasPrecision(0);
+            entity.Property(message => message.LastAttemptAt).HasPrecision(0);
+            entity.Property(message => message.Type).HasMaxLength(120).IsRequired();
+            entity.Property(message => message.EventKey).HasMaxLength(200).IsRequired();
+            entity.Property(message => message.Payload).IsRequired();
+            entity.Property(message => message.LastError).HasMaxLength(1000);
+            entity.HasIndex(message => message.EventKey).IsUnique();
+            entity.HasIndex(message => new { message.ProcessedAt, message.OccurredAt });
+        });
+
+        builder.Entity<Consultation>(entity =>
+        {
+            entity.ToTable("Consultations");
+            entity.HasKey(consultation => consultation.Id);
+            entity.Property(consultation => consultation.PatientUserId).HasMaxLength(450).IsRequired();
+            entity.Property(consultation => consultation.Diagnosis).HasMaxLength(2000).IsRequired();
+            entity.Property(consultation => consultation.Observations).HasMaxLength(4000).IsRequired();
+            entity.Property(consultation => consultation.Instructions).HasMaxLength(4000).IsRequired();
+            entity.Property(consultation => consultation.CreatedAt).HasPrecision(0);
+            entity.Property(consultation => consultation.UpdatedAt).HasPrecision(0);
+            entity.HasIndex(consultation => consultation.AppointmentId).IsUnique();
+            entity.HasIndex(consultation => consultation.PatientUserId);
+            entity.HasOne(consultation => consultation.Appointment)
+                .WithOne(appointment => appointment.Consultation)
+                .HasForeignKey<Consultation>(consultation => consultation.AppointmentId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(consultation => consultation.PatientUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Doctor>()
+                .WithMany()
+                .HasForeignKey(consultation => consultation.DoctorId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Specialty>()
+                .WithMany()
+                .HasForeignKey(consultation => consultation.SpecialtyId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<ArsProvider>(entity =>
+        {
+            entity.ToTable("ArsProviders");
+            entity.HasKey(provider => provider.Id);
+            entity.Property(provider => provider.Name).HasMaxLength(120).IsRequired();
+            entity.Property(provider => provider.NormalizedName).HasMaxLength(120).IsRequired();
+            entity.HasIndex(provider => provider.NormalizedName).IsUnique();
+        });
+
+        builder.Entity<ArsPlan>(entity =>
+        {
+            entity.ToTable("ArsPlans", table => table.HasCheckConstraint(
+                "CK_ArsPlans_Coverage",
+                "[CoveragePercentage] >= 0 AND [CoveragePercentage] <= 100 AND [Copay] >= 0"));
+            entity.HasKey(plan => plan.Id);
+            entity.Property(plan => plan.Name).HasMaxLength(120).IsRequired();
+            entity.Property(plan => plan.NormalizedName).HasMaxLength(120).IsRequired();
+            entity.Property(plan => plan.CoveragePercentage).HasPrecision(5, 2);
+            entity.Property(plan => plan.Copay).HasPrecision(12, 2);
+            entity.HasIndex(plan => new { plan.ArsProviderId, plan.NormalizedName }).IsUnique();
+            entity.HasOne(plan => plan.ArsProvider)
+                .WithMany(provider => provider.Plans)
+                .HasForeignKey(plan => plan.ArsProviderId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<PatientInsurance>(entity =>
+        {
+            entity.ToTable("PatientInsurances");
+            entity.HasKey(insurance => insurance.Id);
+            entity.Property(insurance => insurance.PatientUserId).HasMaxLength(450).IsRequired();
+            entity.Property(insurance => insurance.AffiliateNumber).HasMaxLength(80).IsRequired();
+            entity.Property(insurance => insurance.MembershipStatus).HasConversion<int>();
+            entity.Property(insurance => insurance.AuthorizationStatus).HasConversion<int>();
+            entity.Property(insurance => insurance.CreatedAt).HasPrecision(0);
+            entity.Property(insurance => insurance.UpdatedAt).HasPrecision(0);
+            entity.HasIndex(insurance => insurance.PatientUserId).IsUnique();
+            entity.HasIndex(insurance => new { insurance.ArsPlanId, insurance.AffiliateNumber }).IsUnique();
+            entity.HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(insurance => insurance.PatientUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(insurance => insurance.ArsPlan)
+                .WithMany(plan => plan.PatientInsurances)
+                .HasForeignKey(insurance => insurance.ArsPlanId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         builder.Entity<IdentityRole>().HasData(
             CreateRole("11111111-1111-1111-1111-111111111111", SystemRoles.Paciente),
             CreateRole("22222222-2222-2222-2222-222222222222", SystemRoles.Medico),
-            CreateRole("33333333-3333-3333-3333-333333333333", SystemRoles.Administrador));
+            CreateRole("33333333-3333-3333-3333-333333333333", SystemRoles.Administrador),
+            CreateRole("44444444-4444-4444-4444-444444444444", SystemRoles.Recepcionista));
     }
 
     private static IdentityRole CreateRole(string id, string name) => new()

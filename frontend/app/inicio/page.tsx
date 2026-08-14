@@ -22,19 +22,25 @@ const roleExperience: Record<
     eyebrow: "Espacio del paciente",
     title: "Tu atención comienza aquí",
     description:
-      "Tu identidad y acceso de paciente han sido validados. Las próximas funciones clínicas se incorporarán en sus historias correspondientes.",
+      "Busca médicos por especialidad, reserva horarios disponibles y consulta el estado de tus citas.",
   },
   Medico: {
     eyebrow: "Espacio médico",
     title: "Acceso médico verificado",
     description:
-      "Tu identidad y rol médico han sido validados. La gestión clínica se implementará en las historias autorizadas posteriores.",
+      "Publica tu disponibilidad y consulta únicamente tu agenda médica para organizar la atención.",
+  },
+  Recepcionista: {
+    eyebrow: "Espacio de recepción",
+    title: "La jornada comienza aquí",
+    description:
+      "Confirma llegadas, busca citas y pacientes y gestiona únicamente la información administrativa autorizada.",
   },
   Administrador: {
     eyebrow: "Espacio administrativo",
     title: "Acceso administrativo verificado",
     description:
-      "Tu identidad y rol administrador han sido validados. Las operaciones administrativas se habilitarán en sus historias correspondientes.",
+      "Supervisa usuarios, pacientes, médicos, especialidades, citas, ARS simulada y automatizaciones desde un panel central.",
   },
 };
 
@@ -159,8 +165,38 @@ export default function ProtectedHomePage() {
               <p>Gestión médica</p>
               <h2>Catálogo administrativo</h2>
               <span>Administra médicos y especialidades con controles de acceso.</span>
-              <Link className={styles.adminLink} href="/admin/medicos">
+              <Link className={styles.adminLink} href="/admin">
                 Abrir administración
+              </Link>
+            </article>
+          ) : null}
+          {user.role === "Paciente" ? (
+            <article className={styles.card}>
+              <p>Citas</p>
+              <h2>Reserva y seguimiento</h2>
+              <span>Consulta médicos, horarios disponibles y el estado de tus citas.</span>
+              <Link className={styles.adminLink} href="/citas">
+                Gestionar mis citas
+              </Link>
+            </article>
+          ) : null}
+          {user.role === "Medico" ? (
+            <article className={styles.card}>
+              <p>Agenda</p>
+              <h2>Jornada médica</h2>
+              <span>Publica horarios y revisa las citas asignadas exclusivamente a tu perfil.</span>
+              <Link className={styles.adminLink} href="/agenda">
+                Abrir mi agenda
+              </Link>
+            </article>
+          ) : null}
+          {user.role === "Recepcionista" ? (
+            <article className={styles.card}>
+              <p>Recepción</p>
+              <h2>Llegadas y citas</h2>
+              <span>Consulta la agenda operativa y actualiza estados sin acceder a información clínica.</span>
+              <Link className={styles.adminLink} href="/recepcion">
+                Abrir recepción
               </Link>
             </article>
           ) : null}

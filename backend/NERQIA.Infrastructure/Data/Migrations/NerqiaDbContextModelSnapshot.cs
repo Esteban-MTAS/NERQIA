@@ -69,6 +69,13 @@ namespace NERQIA.Infrastructure.Data.Migrations
                             ConcurrencyStamp = "33333333-3333-3333-3333-333333333333",
                             Name = "Administrador",
                             NormalizedName = "ADMINISTRADOR"
+                        },
+                        new
+                        {
+                            Id = "44444444-4444-4444-4444-444444444444",
+                            ConcurrencyStamp = "44444444-4444-4444-4444-444444444444",
+                            Name = "Recepcionista",
+                            NormalizedName = "RECEPCIONISTA"
                         });
                 });
 
@@ -178,6 +185,224 @@ namespace NERQIA.Infrastructure.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("NERQIA.Domain.Entities.Appointment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AvailabilityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset?>("CheckedInAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset?>("ConsultationStartedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<Guid>("DoctorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<DateTimeOffset?>("NoShowAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<string>("PatientUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTimeOffset?>("RescheduledAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("SpecialtyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AvailabilityId")
+                        .IsUnique()
+                        .HasFilter("[Status] IN (0, 3, 4)");
+
+                    b.HasIndex("PatientUserId");
+
+                    b.HasIndex("SpecialtyId");
+
+                    b.HasIndex("DoctorId", "StartsAt")
+                        .IsUnique()
+                        .HasFilter("[Status] IN (0, 3, 4)");
+
+                    b.ToTable("Appointments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Appointments_Cancellation", "([Status] = 1 AND [CancelledAt] IS NOT NULL) OR ([Status] <> 1 AND [CancelledAt] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Appointments_ValidRange", "[EndsAt] > [StartsAt]");
+                        });
+                });
+
+            modelBuilder.Entity("NERQIA.Domain.Entities.ArsPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ArsProviderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Copay")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<decimal>("CoveragePercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<bool>("RequiresAuthorization")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArsProviderId", "NormalizedName")
+                        .IsUnique();
+
+                    b.ToTable("ArsPlans", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ArsPlans_Coverage", "[CoveragePercentage] >= 0 AND [CoveragePercentage] <= 100 AND [Copay] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("NERQIA.Domain.Entities.ArsProvider", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSimulated")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique();
+
+                    b.ToTable("ArsProviders", (string)null);
+                });
+
+            modelBuilder.Entity("NERQIA.Domain.Entities.Consultation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AppointmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<string>("Diagnosis")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<Guid>("DoctorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Instructions")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("Observations")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("PatientUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid>("SpecialtyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique();
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("PatientUserId");
+
+                    b.HasIndex("SpecialtyId");
+
+                    b.ToTable("Consultations", (string)null);
+                });
+
             modelBuilder.Entity("NERQIA.Domain.Entities.Doctor", b =>
                 {
                     b.Property<Guid>("Id")
@@ -200,6 +425,37 @@ namespace NERQIA.Infrastructure.Data.Migrations
                     b.ToTable("Doctors", (string)null);
                 });
 
+            modelBuilder.Entity("NERQIA.Domain.Entities.DoctorAvailability", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DoctorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId", "StartsAt")
+                        .IsUnique();
+
+                    b.ToTable("DoctorAvailabilities", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DoctorAvailabilities_ValidRange", "[EndsAt] > [StartsAt]");
+                        });
+                });
+
             modelBuilder.Entity("NERQIA.Domain.Entities.DoctorSpecialty", b =>
                 {
                     b.Property<Guid>("DoctorId")
@@ -213,6 +469,99 @@ namespace NERQIA.Infrastructure.Data.Migrations
                     b.HasIndex("SpecialtyId");
 
                     b.ToTable("DoctorSpecialties", (string)null);
+                });
+
+            modelBuilder.Entity("NERQIA.Domain.Entities.OutboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EventKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset?>("LastAttemptAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("ProcessedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventKey")
+                        .IsUnique();
+
+                    b.HasIndex("ProcessedAt", "OccurredAt");
+
+                    b.ToTable("OutboxMessages", (string)null);
+                });
+
+            modelBuilder.Entity("NERQIA.Domain.Entities.PatientInsurance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AffiliateNumber")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<Guid>("ArsPlanId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("AuthorizationStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.Property<int>("MembershipStatus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PatientUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetimeoffset(0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientUserId")
+                        .IsUnique();
+
+                    b.HasIndex("ArsPlanId", "AffiliateNumber")
+                        .IsUnique();
+
+                    b.ToTable("PatientInsurances", (string)null);
                 });
 
             modelBuilder.Entity("NERQIA.Domain.Entities.Specialty", b =>
@@ -265,6 +614,11 @@ namespace NERQIA.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -368,6 +722,79 @@ namespace NERQIA.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("NERQIA.Domain.Entities.Appointment", b =>
+                {
+                    b.HasOne("NERQIA.Domain.Entities.DoctorAvailability", "Availability")
+                        .WithMany("Appointments")
+                        .HasForeignKey("AvailabilityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NERQIA.Domain.Entities.Doctor", "Doctor")
+                        .WithMany("Appointments")
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NERQIA.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("PatientUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NERQIA.Domain.Entities.Specialty", "Specialty")
+                        .WithMany("Appointments")
+                        .HasForeignKey("SpecialtyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Availability");
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("Specialty");
+                });
+
+            modelBuilder.Entity("NERQIA.Domain.Entities.ArsPlan", b =>
+                {
+                    b.HasOne("NERQIA.Domain.Entities.ArsProvider", "ArsProvider")
+                        .WithMany("Plans")
+                        .HasForeignKey("ArsProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ArsProvider");
+                });
+
+            modelBuilder.Entity("NERQIA.Domain.Entities.Consultation", b =>
+                {
+                    b.HasOne("NERQIA.Domain.Entities.Appointment", "Appointment")
+                        .WithOne("Consultation")
+                        .HasForeignKey("NERQIA.Domain.Entities.Consultation", "AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NERQIA.Domain.Entities.Doctor", null)
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NERQIA.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("PatientUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NERQIA.Domain.Entities.Specialty", null)
+                        .WithMany()
+                        .HasForeignKey("SpecialtyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Appointment");
+                });
+
             modelBuilder.Entity("NERQIA.Domain.Entities.Doctor", b =>
                 {
                     b.HasOne("NERQIA.Infrastructure.Identity.ApplicationUser", null)
@@ -375,6 +802,17 @@ namespace NERQIA.Infrastructure.Data.Migrations
                         .HasForeignKey("NERQIA.Domain.Entities.Doctor", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("NERQIA.Domain.Entities.DoctorAvailability", b =>
+                {
+                    b.HasOne("NERQIA.Domain.Entities.Doctor", "Doctor")
+                        .WithMany("Availabilities")
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
                 });
 
             modelBuilder.Entity("NERQIA.Domain.Entities.DoctorSpecialty", b =>
@@ -396,13 +834,56 @@ namespace NERQIA.Infrastructure.Data.Migrations
                     b.Navigation("Specialty");
                 });
 
+            modelBuilder.Entity("NERQIA.Domain.Entities.PatientInsurance", b =>
+                {
+                    b.HasOne("NERQIA.Domain.Entities.ArsPlan", "ArsPlan")
+                        .WithMany("PatientInsurances")
+                        .HasForeignKey("ArsPlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NERQIA.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("PatientUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ArsPlan");
+                });
+
+            modelBuilder.Entity("NERQIA.Domain.Entities.Appointment", b =>
+                {
+                    b.Navigation("Consultation");
+                });
+
+            modelBuilder.Entity("NERQIA.Domain.Entities.ArsPlan", b =>
+                {
+                    b.Navigation("PatientInsurances");
+                });
+
+            modelBuilder.Entity("NERQIA.Domain.Entities.ArsProvider", b =>
+                {
+                    b.Navigation("Plans");
+                });
+
             modelBuilder.Entity("NERQIA.Domain.Entities.Doctor", b =>
                 {
+                    b.Navigation("Appointments");
+
+                    b.Navigation("Availabilities");
+
                     b.Navigation("DoctorSpecialties");
+                });
+
+            modelBuilder.Entity("NERQIA.Domain.Entities.DoctorAvailability", b =>
+                {
+                    b.Navigation("Appointments");
                 });
 
             modelBuilder.Entity("NERQIA.Domain.Entities.Specialty", b =>
                 {
+                    b.Navigation("Appointments");
+
                     b.Navigation("DoctorSpecialties");
                 });
 #pragma warning restore 612, 618

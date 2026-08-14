@@ -83,6 +83,7 @@ export async function getCurrentUser(): Promise<AuthenticatedUser> {
 const rolePath: Record<UserRole, string> = {
   Paciente: "paciente",
   Medico: "medico",
+  Recepcionista: "recepcionista",
   Administrador: "administrador",
 };
 

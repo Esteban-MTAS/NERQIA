@@ -162,6 +162,29 @@ public sealed class AuthenticationApiTests
     }
 
     [Test]
+    public async Task AuthenticationRateLimiterRejectsTheEleventhRequest()
+    {
+        using var client = factory.CreateClient(new() { HandleCookies = false });
+        var statuses = new List<HttpStatusCode>();
+
+        for (var attempt = 0; attempt < 11; attempt++)
+        {
+            var response = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest
+            {
+                Email = $"limit-{attempt}@nerqia.test",
+                Password = "Incorrecta#2026"
+            });
+            statuses.Add(response.StatusCode);
+        }
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(statuses.Take(10), Is.All.EqualTo(HttpStatusCode.Unauthorized));
+            Assert.That(statuses[10], Is.EqualTo(HttpStatusCode.TooManyRequests));
+        });
+    }
+
+    [Test]
     public async Task ProtectedEndpointRejectsAnonymousRequests()
     {
         using var client = factory.CreateClient(new()

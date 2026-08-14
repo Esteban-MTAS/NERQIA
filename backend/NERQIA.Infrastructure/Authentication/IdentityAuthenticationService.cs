@@ -175,6 +175,11 @@ public sealed class IdentityAuthenticationService(
         ApplicationUser user,
         CancellationToken cancellationToken)
     {
+        if (!user.IsActive)
+        {
+            return false;
+        }
+
         if (!await userManager.IsInRoleAsync(user, SystemRoles.Medico))
         {
             return true;

@@ -13,8 +13,12 @@ type AdminShellProps = {
 };
 
 const links = [
+  { href: "/admin", label: "Resumen" },
+  { href: "/admin/usuarios", label: "Usuarios" },
   { href: "/admin/medicos", label: "Médicos" },
   { href: "/admin/especialidades", label: "Especialidades" },
+  { href: "/admin/citas", label: "Citas" },
+  { href: "/admin/ars", label: "ARS y planes" },
 ];
 
 export function AdminShell({ children }: AdminShellProps) {

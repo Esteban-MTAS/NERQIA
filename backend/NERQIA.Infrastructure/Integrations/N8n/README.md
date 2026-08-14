@@ -1,3 +1,3 @@
 # Integración con n8n
 
-Ubicación reservada para el adaptador de automatización. No contiene workflows ni lógica funcional en el Módulo 02.
+La implementación funcional se encuentra en `Infrastructure/Notifications`. Publica los eventos pendientes de `OutboxMessages` en el webhook n8n configurado y registra intentos, resultado y error controlado. La entrega externa nunca forma parte de la transacción que confirma una cita.

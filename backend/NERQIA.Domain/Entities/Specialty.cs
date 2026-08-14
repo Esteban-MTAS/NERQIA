@@ -11,4 +11,6 @@ public sealed class Specialty
     public bool IsActive { get; set; } = true;
 
     public ICollection<DoctorSpecialty> DoctorSpecialties { get; set; } = [];
+
+    public ICollection<Appointment> Appointments { get; set; } = [];
 }

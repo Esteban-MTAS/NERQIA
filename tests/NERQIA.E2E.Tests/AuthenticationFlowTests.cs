@@ -1,14 +1,61 @@
+using System.Diagnostics;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Edge;
 using OpenQA.Selenium.Support.UI;
 
 namespace NERQIA.E2E.Tests;
 
+[NonParallelizable]
 public sealed class AuthenticationFlowTests
 {
     private IWebDriver driver = null!;
     private WebDriverWait wait = null!;
     private string baseUrl = null!;
+    private Process? apiProcess;
+    private Process? webProcess;
+
+    [OneTimeSetUp]
+    public async Task StartLocalServersWhenRequested()
+    {
+        if (!string.Equals(
+                Environment.GetEnvironmentVariable("NERQIA_E2E_MANAGE_SERVERS"),
+                "true",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var repositoryRoot = Path.GetFullPath(
+            Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", ".."));
+        apiProcess = StartProcess(
+            "dotnet",
+            "run --no-build -c Release",
+            Path.Combine(repositoryRoot, "backend", "NERQIA.Api"),
+            new Dictionary<string, string>
+            {
+                ["Jwt__Key"] = "NERQIA-local-validation-key-2026-at-least-32-characters",
+                ["ASPNETCORE_ENVIRONMENT"] = "Development",
+                ["ASPNETCORE_URLS"] = "http://localhost:5080",
+                ["RateLimiting__AuthenticationPermitLimit"] = "100"
+            });
+        webProcess = StartProcess(
+            "node",
+            "node_modules/next/dist/bin/next start -p 3100",
+            Path.Combine(repositoryRoot, "frontend"),
+            new Dictionary<string, string>());
+
+        await WaitForUrlAsync("http://localhost:5080/api/health");
+        await WaitForUrlAsync("http://localhost:3100/login");
+    }
+
+    [OneTimeTearDown]
+    public void StopLocalServers()
+    {
+        StopProcess(webProcess);
+        StopProcess(apiProcess);
+        webProcess?.Dispose();
+        apiProcess?.Dispose();
+    }
 
     [SetUp]
     public void SetUp()
@@ -120,5 +167,52 @@ public sealed class AuthenticationFlowTests
 
         Directory.CreateDirectory(directory);
         screenshotDriver.GetScreenshot().SaveAsFile(Path.Combine(directory, $"{name}.png"));
+    }
+
+    private static Process StartProcess(
+        string fileName,
+        string arguments,
+        string workingDirectory,
+        IReadOnlyDictionary<string, string> environment)
+    {
+        var startInfo = new ProcessStartInfo(fileName, arguments)
+        {
+            WorkingDirectory = workingDirectory,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+        foreach (var variable in environment)
+        {
+            startInfo.Environment[variable.Key] = variable.Value;
+        }
+        return Process.Start(startInfo)
+            ?? throw new InvalidOperationException($"No fue posible iniciar {fileName}.");
+    }
+
+    private static async Task WaitForUrlAsync(string url)
+    {
+        using var client = new HttpClient();
+        var deadline = DateTimeOffset.UtcNow.AddSeconds(60);
+        while (DateTimeOffset.UtcNow < deadline)
+        {
+            try
+            {
+                using var response = await client.GetAsync(url);
+                if (response.IsSuccessStatusCode) return;
+            }
+            catch (HttpRequestException)
+            {
+                // The local process is still starting.
+            }
+            await Task.Delay(500);
+        }
+        throw new TimeoutException($"El servicio no estuvo disponible: {url}");
+    }
+
+    private static void StopProcess(Process? process)
+    {
+        if (process is null || process.HasExited) return;
+        process.Kill(entireProcessTree: true);
+        process.WaitForExit(TimeSpan.FromSeconds(10));
     }
 }

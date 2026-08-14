@@ -7,7 +7,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using NERQIA.Api.Authentication;
+using NERQIA.Api.Appointments;
+using NERQIA.Api.Administration;
+using NERQIA.Api.Clinical;
+using NERQIA.Api.Insurance;
 using NERQIA.Api.MedicalCatalog;
+using NERQIA.Api.Notifications;
 using NERQIA.Application.Authentication;
 using NERQIA.Infrastructure;
 using NERQIA.Infrastructure.Authentication;
@@ -79,13 +84,17 @@ builder.Services
         };
     });
 builder.Services.AddAuthorization();
+var authenticationPermitLimit = builder.Configuration.GetValue<int?>("RateLimiting:AuthenticationPermitLimit") ?? 10;
 builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddFixedWindowLimiter("authentication", limiter =>
     {
-        limiter.PermitLimit = 10;
+        limiter.PermitLimit = authenticationPermitLimit;
         limiter.Window = TimeSpan.FromMinutes(1);
         limiter.QueueLimit = 0;
-    }));
+    });
+});
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(frontendCorsPolicy, policy =>
@@ -111,6 +120,11 @@ app.UseAuthorization();
 
 app.MapAuthenticationEndpoints();
 app.MapMedicalCatalogEndpoints();
+app.MapAppointmentEndpoints();
+app.MapClinicalEndpoints();
+app.MapInsuranceEndpoints();
+app.MapAdministrationEndpoints();
+app.MapNotificationEndpoints();
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }))
     .WithName("GetHealth")

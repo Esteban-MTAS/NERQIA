@@ -1,15 +1,18 @@
 # Preparación de WhatsApp Business API
 
-La integración futura utilizará la plataforma oficial WhatsApp Cloud API de Meta, orquestada desde n8n y el backend de NERQIA.
+La integración utiliza la plataforma oficial WhatsApp Cloud API de Meta, orquestada desde n8n y el backend de NERQIA mediante una outbox transaccional.
 
-En el módulo funcional correspondiente se deberán definir:
+Antes de habilitarla en cada entorno se deben configurar:
 
 - cuenta empresarial y número habilitado por Meta;
 - aplicación oficial y permisos mínimos necesarios;
 - plantillas de mensajes aprobadas cuando corresponda;
 - webhook HTTPS con verificación;
 - almacenamiento seguro de tokens fuera del repositorio;
-- datos mínimos de cita enviados al canal;
-- trazabilidad, reintentos y manejo de errores sin exponer datos médicos.
+- `NERQIA_N8N_ENABLED=true` para activar el procesador periódico;
+- `WHATSAPP_PHONE_NUMBER_ID` y `WHATSAPP_ACCESS_TOKEN` como secretos del entorno;
+- el workflow `workflows/appointment-notifications.json` importado y activo;
+- datos mínimos administrativos de cita; nunca diagnóstico, observaciones ni indicaciones;
+- trazabilidad y reintentos desde `OutboxMessages`.
 
-Este archivo no contiene tokens, identificadores, credenciales ni configuración funcional.
+El backend también permite a un administrador ejecutar manualmente el procesamiento pendiente mediante `POST /api/admin/notifications/dispatch`. Este archivo y el workflow no contienen tokens, identificadores ni credenciales reales.

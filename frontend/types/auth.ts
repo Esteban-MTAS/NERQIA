@@ -1,4 +1,4 @@
-export type UserRole = "Paciente" | "Medico" | "Administrador";
+export type UserRole = "Paciente" | "Medico" | "Recepcionista" | "Administrador";
 
 export type AuthenticatedUser = {
   id: string;

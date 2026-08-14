@@ -1,0 +1,44 @@
+.programada,
+.cancelada,
+.completada,
+.presente,
+.enConsulta,
+.noAsistio {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.programada {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.cancelada {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.completada {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.presente {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.enConsulta {
+  color: #6d28d9;
+  background: #ede9fe;
+}
+
+.noAsistio {
+  color: #4b5563;
+  background: #e5e7eb;
+}

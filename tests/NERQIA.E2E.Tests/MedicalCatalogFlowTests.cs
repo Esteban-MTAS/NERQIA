@@ -11,6 +11,7 @@ using OpenQA.Selenium.Support.UI;
 
 namespace NERQIA.E2E.Tests;
 
+[NonParallelizable]
 public sealed class MedicalCatalogFlowTests
 {
     private const string AdminPassword = "Administrador#2026";
@@ -36,13 +37,14 @@ public sealed class MedicalCatalogFlowTests
             Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", ".."));
         apiProcess = StartProcess(
             "dotnet",
-            "run --no-build",
+            "run --no-build -c Release",
             Path.Combine(repositoryRoot, "backend", "NERQIA.Api"),
             new Dictionary<string, string>
             {
                 ["Jwt__Key"] = "NERQIA-local-validation-key-2026-at-least-32-characters",
                 ["ASPNETCORE_ENVIRONMENT"] = "Development",
-                ["ASPNETCORE_URLS"] = "http://localhost:5080"
+                ["ASPNETCORE_URLS"] = "http://localhost:5080",
+                ["RateLimiting__AuthenticationPermitLimit"] = "100"
             });
         webProcess = StartProcess(
             "node",
@@ -102,19 +104,23 @@ public sealed class MedicalCatalogFlowTests
 
         Login(adminEmail, AdminPassword);
         wait.Until(current => current.Url.Contains("/inicio", StringComparison.Ordinal));
-        driver.FindElement(By.LinkText("Abrir administración")).Click();
+        wait.Until(current => current.FindElement(By.LinkText("Abrir administración"))).Click();
+        wait.Until(current => current.Url.EndsWith("/admin", StringComparison.Ordinal));
+        wait.Until(current => current.FindElement(By.LinkText("Médicos"))).Click();
         wait.Until(current => current.Url.Contains("/admin/medicos", StringComparison.Ordinal));
 
-        driver.FindElement(By.LinkText("Especialidades")).Click();
+        wait.Until(current => current.FindElement(By.LinkText("Especialidades"))).Click();
         wait.Until(current => current.Url.Contains("/admin/especialidades", StringComparison.Ordinal));
-        driver.FindElement(By.XPath("//button[normalize-space()='Crear especialidad']")).Click();
+        wait.Until(current => current.FindElement(
+            By.XPath("//button[normalize-space()='Crear especialidad']"))).Click();
         Fill("specialtyName", specialtyName);
         driver.FindElement(By.XPath("//button[normalize-space()='Guardar especialidad']")).Click();
         wait.Until(current => current.PageSource.Contains(specialtyName, StringComparison.Ordinal));
 
-        driver.FindElement(By.LinkText("Médicos")).Click();
+        wait.Until(current => current.FindElement(By.LinkText("Médicos"))).Click();
         wait.Until(current => current.Url.Contains("/admin/medicos", StringComparison.Ordinal));
-        driver.FindElement(By.XPath("//button[normalize-space()='Crear médico']")).Click();
+        wait.Until(current => current.FindElement(
+            By.XPath("//button[normalize-space()='Crear médico']"))).Click();
         Fill("firstName", "Elena");
         Fill("lastName", "Prueba E2E");
         Fill("doctorEmail", doctorEmail);

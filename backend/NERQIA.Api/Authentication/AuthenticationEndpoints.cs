@@ -49,6 +49,13 @@ public static class AuthenticationEndpoints
             .RequireAuthorization(policy => policy.RequireRole(SystemRoles.Medico))
             .WithTags("Role access");
 
+        endpoints.MapGet("/api/access/recepcionista", () =>
+                Results.Ok(new RoleAccessResponse(
+                    SystemRoles.Recepcionista,
+                    "Tu acceso de recepción está activo.")))
+            .RequireAuthorization(policy => policy.RequireRole(SystemRoles.Recepcionista))
+            .WithTags("Role access");
+
         endpoints.MapGet("/api/access/administrador", () =>
                 Results.Ok(new RoleAccessResponse(
                     SystemRoles.Administrador,
