@@ -4,11 +4,12 @@ import styles from "./AuthBrand.module.css";
 
 type AuthBrandProps = {
   compact?: boolean;
+  href?: string;
 };
 
-export function AuthBrand({ compact = false }: AuthBrandProps) {
+export function AuthBrand({ compact = false, href = "/" }: AuthBrandProps) {
   return (
-    <Link className={styles.brand} href="/" aria-label="Ir al inicio de NERQIA">
+    <Link className={styles.brand} href={href} aria-label="Ir al inicio de NERQIA">
       <Image
         className={styles.logo}
         src="/brand/nerqia-logo.png"

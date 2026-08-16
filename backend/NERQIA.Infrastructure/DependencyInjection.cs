@@ -8,7 +8,6 @@ using NERQIA.Application.Administration;
 using NERQIA.Application.Clinical;
 using NERQIA.Application.Insurance;
 using NERQIA.Application.MedicalCatalog;
-using NERQIA.Application.Notifications;
 using NERQIA.Infrastructure.Administration;
 using NERQIA.Infrastructure.Authentication;
 using NERQIA.Infrastructure.Appointments;
@@ -17,7 +16,6 @@ using NERQIA.Infrastructure.Data;
 using NERQIA.Infrastructure.Identity;
 using NERQIA.Infrastructure.Insurance;
 using NERQIA.Infrastructure.MedicalCatalog;
-using NERQIA.Infrastructure.Notifications;
 
 namespace NERQIA.Infrastructure;
 
@@ -65,34 +63,13 @@ public static class DependencyInjection
                 "Jwt:AccessTokenMinutes must be between 5 and 60.")
             .ValidateOnStart();
         services.AddScoped<JwtTokenFactory>();
-        services.AddScoped<IAuthenticationService, IdentityAuthenticationService>();
+services.AddScoped<IAuthenticationService, IdentityAuthenticationService>();
         services.AddScoped<IMedicalCatalogService, MedicalCatalogService>();
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IAppointmentService, AppointmentService>();
         services.AddScoped<IClinicalService, ClinicalService>();
         services.AddScoped<IInsuranceService, InsuranceService>();
-        services.AddSingleton<IInsuranceValidationGateway, SimulatedInsuranceValidationGateway>();
         services.AddScoped<IAdministrationService, AdministrationService>();
-        services.AddScoped<INotificationService, NotificationService>();
-        services.AddHttpClient("N8nNotifications", client =>
-            client.Timeout = TimeSpan.FromSeconds(10));
-        services
-            .AddOptions<N8nNotificationOptions>()
-            .Bind(configuration.GetSection(N8nNotificationOptions.SectionName))
-            .Validate(options => options.ReminderHoursAhead is >= 1 and <= 168,
-                "N8n:ReminderHoursAhead must be between 1 and 168.")
-            .Validate(options => options.BatchSize is >= 1 and <= 100,
-                "N8n:BatchSize must be between 1 and 100.")
-            .Validate(options => !options.Enabled
-                || Uri.TryCreate(options.AppointmentWebhookUrl, UriKind.Absolute, out var uri)
-                && uri.Scheme is "http" or "https",
-                "N8n:AppointmentWebhookUrl must be an absolute HTTP(S) URL when enabled.")
-            .ValidateOnStart();
-        if (configuration.GetValue<bool>("N8n:Enabled"))
-        {
-            services.AddHostedService<NotificationWorker>();
-        }
-
-        return services;
+return services;
     }
 }

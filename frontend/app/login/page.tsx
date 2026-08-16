@@ -15,6 +15,7 @@ function LoginForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
   const registrationSucceeded = searchParams.get("registro") === "exitoso";
+  const verificationSucceeded = searchParams.get("verificacion") === "exitosa";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,6 +56,12 @@ function LoginForm() {
         {registrationSucceeded ? (
           <div className={styles.success} role="status">
             Tu cuenta fue creada. Ya puedes iniciar sesión.
+          </div>
+        ) : null}
+
+        {verificationSucceeded ? (
+          <div className={styles.success} role="status">
+            Tu correo fue verificado correctamente. Ya puedes iniciar sesión.
           </div>
         ) : null}
         <FormField

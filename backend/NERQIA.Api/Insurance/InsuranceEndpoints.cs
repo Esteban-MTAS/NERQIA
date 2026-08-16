@@ -11,7 +11,7 @@ public static class InsuranceEndpoints
     {
         var admin = endpoints.MapGroup("/api/admin/insurance")
             .RequireAuthorization(policy => policy.RequireRole(SystemRoles.Administrador))
-            .WithTags("ARS simulation administration");
+            .WithTags("ARS administration");
 
         admin.MapGet("/providers", async (
                 bool? includeInactive,
@@ -67,9 +67,47 @@ public static class InsuranceEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
+        var reception = endpoints.MapGroup("/api/reception/insurance")
+            .RequireAuthorization(policy => policy.RequireRole(SystemRoles.Recepcionista))
+            .WithTags("Reception insurance");
+
+        reception.MapGet("/providers", async (
+                IInsuranceService service,
+                CancellationToken cancellationToken) =>
+                Results.Ok(await service.GetProvidersAsync(false, cancellationToken)))
+            .Produces<IReadOnlyCollection<ArsProviderSummary>>();
+
+        reception.MapGet("/plans", async (
+                Guid? providerId,
+                IInsuranceService service,
+                CancellationToken cancellationToken) =>
+            {
+                var plans = await service.GetPlansAsync(false, cancellationToken);
+                return Results.Ok(providerId is null
+                    ? plans
+                    : plans.Where(plan => plan.ArsProviderId == providerId.Value));
+            })
+            .Produces<IReadOnlyCollection<ArsPlanSummary>>();
+
+        reception.MapGet("/patients/{patientUserId}", async (
+                string patientUserId,
+                IInsuranceService service,
+                CancellationToken cancellationToken) =>
+                await service.GetPatientInsuranceAsync(patientUserId, cancellationToken) is { } insurance
+                    ? Results.Ok(insurance)
+                    : Results.NoContent())
+            .Produces<PatientInsuranceSummary>()
+            .Produces(StatusCodes.Status204NoContent);
+
+        reception.MapPut("/patients/{patientUserId}", SavePatientInsuranceAsync)
+            .Produces<PatientInsuranceSummary>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
         endpoints.MapGet("/api/patient/insurance", GetOwnInsuranceAsync)
             .RequireAuthorization(policy => policy.RequireRole(SystemRoles.Paciente))
-            .WithTags("Patient ARS simulation")
+            .WithTags("Patient ARS")
             .Produces<PatientInsuranceSummary>()
             .Produces(StatusCodes.Status204NoContent);
 

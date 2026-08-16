@@ -12,7 +12,6 @@ using NERQIA.Api.Administration;
 using NERQIA.Api.Clinical;
 using NERQIA.Api.Insurance;
 using NERQIA.Api.MedicalCatalog;
-using NERQIA.Api.Notifications;
 using NERQIA.Application.Authentication;
 using NERQIA.Infrastructure;
 using NERQIA.Infrastructure.Authentication;
@@ -124,7 +123,6 @@ app.MapAppointmentEndpoints();
 app.MapClinicalEndpoints();
 app.MapInsuranceEndpoints();
 app.MapAdministrationEndpoints();
-app.MapNotificationEndpoints();
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }))
     .WithName("GetHealth")

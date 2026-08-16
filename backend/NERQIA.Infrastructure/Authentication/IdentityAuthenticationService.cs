@@ -193,6 +193,7 @@ public sealed class IdentityAuthenticationService(
     private static string MapCreationError(IEnumerable<IdentityError> errors)
     {
         var codes = errors.Select(error => error.Code).ToHashSet(StringComparer.Ordinal);
+
         if (codes.Contains("DuplicateEmail") || codes.Contains("DuplicateUserName"))
         {
             return "duplicate_email";

@@ -53,10 +53,10 @@ export default function RegistrationPage() {
     <AuthShell
       eyebrow="Registro de paciente"
       title="Crea tu cuenta"
-      description="Completa tus datos para comenzar. Tu cuenta será creada automáticamente con acceso de paciente."
+      description="Completa tus datos para comenzar. Tu cuenta serÃ¡ creada automÃ¡ticamente con acceso de paciente."
       footer={
         <p>
-          ¿Ya tienes una cuenta? <Link href="/login">Inicia sesión</Link>
+          Â¿Ya tienes una cuenta? <Link href="/login">Inicia sesiÃ³n</Link>
         </p>
       }
     >
@@ -89,7 +89,7 @@ export default function RegistrationPage() {
           id="email"
           name="email"
           type="email"
-          label="Correo electrónico"
+          label="Correo electrÃ³nico"
           autoComplete="email"
           inputMode="email"
           placeholder="nombre@correo.com"
@@ -101,7 +101,7 @@ export default function RegistrationPage() {
           id="phoneNumber"
           name="phoneNumber"
           type="tel"
-          label="Teléfono (opcional)"
+          label="TelÃ©fono (opcional)"
           autoComplete="tel"
           inputMode="tel"
           placeholder="809 555 0101"
@@ -112,19 +112,19 @@ export default function RegistrationPage() {
           id="password"
           name="password"
           type="password"
-          label="Contraseña"
+          label="ContraseÃ±a"
           autoComplete="new-password"
           required
           minLength={10}
           maxLength={128}
-          hint="Mínimo 10 caracteres, con mayúscula, minúscula, número y símbolo."
+          hint="MÃ­nimo 10 caracteres, con mayÃºscula, minÃºscula, nÃºmero y sÃ­mbolo."
           error={errorFor("password")}
         />
         <FormField
           id="confirmPassword"
           name="confirmPassword"
           type="password"
-          label="Confirmar contraseña"
+          label="Confirmar contraseÃ±a"
           autoComplete="new-password"
           required
           minLength={10}
@@ -139,7 +139,7 @@ export default function RegistrationPage() {
         <PrimaryButton
           type="submit"
           isLoading={isSubmitting}
-          loadingLabel="Creando cuenta…"
+          loadingLabel="Creando cuentaâ€¦"
         >
           Crear cuenta
         </PrimaryButton>

@@ -7,7 +7,6 @@ using NERQIA.Application.Appointments;
 using NERQIA.Application.Authentication;
 using NERQIA.Application.Clinical;
 using NERQIA.Application.Insurance;
-using NERQIA.Application.Notifications;
 using NERQIA.Domain.Entities;
 using NERQIA.Infrastructure.Data;
 using NERQIA.Infrastructure.Identity;
@@ -124,8 +123,8 @@ public sealed class FinalReleaseApiTests
             new CompleteConsultationRequest
             {
                 Diagnosis = "Diagnóstico de prueba no real",
-                Observations = "Observaciones clínicas ficticias",
-                Instructions = "Indicaciones ficticias"
+                Observations = "Observaciones clínicas E2E",
+                Instructions = "Indicaciones E2E"
             });
         using var patient = await LoginAsync(scenario.PatientEmail);
         var ownHistory = await patient.GetFromJsonAsync<ClinicalHistoryItem[]>("/api/patient/history");
@@ -162,7 +161,7 @@ public sealed class FinalReleaseApiTests
     }
 
     [Test]
-    public async Task AdminManagesSimulatedArsAndPatientReadsOwnCoverage()
+    public async Task AdminManagesArsAndPatientReadsOwnCoverage()
     {
         var patientEmail = UniqueEmail("ars-paciente");
         var patientId = await factory.CreateUserAsync(patientEmail, Password, SystemRoles.Paciente);
@@ -170,17 +169,17 @@ public sealed class FinalReleaseApiTests
 
         var providerResponse = await admin.PostAsJsonAsync(
             "/api/admin/insurance/providers",
-            new { name = "ARS Académica Ficticia" });
+            new { name = "ARS E2E Cobertura" });
         var provider = await providerResponse.Content.ReadFromJsonAsync<ArsProviderSummary>();
         var providerUpdate = await admin.PutAsJsonAsync(
             $"/api/admin/insurance/providers/{provider!.Id}",
-            new { name = "ARS AcadÃ©mica Ficticia Actualizada" });
+            new { name = "ARS E2E Cobertura Actualizada" });
         var planResponse = await admin.PostAsJsonAsync(
             "/api/admin/insurance/plans",
             new
             {
                 arsProviderId = provider!.Id,
-                name = "Plan Simulado 80",
+                name = "Plan E2E 80",
                 coveragePercentage = 80,
                 copay = 500,
                 requiresAuthorization = true
@@ -191,7 +190,7 @@ public sealed class FinalReleaseApiTests
             new
             {
                 arsProviderId = provider.Id,
-                name = "Plan Simulado 85",
+                name = "Plan E2E 85",
                 coveragePercentage = 85,
                 copay = 450,
                 requiresAuthorization = true
@@ -201,7 +200,7 @@ public sealed class FinalReleaseApiTests
             new
             {
                 arsPlanId = plan!.Id,
-                affiliateNumber = "FICT-001",
+                affiliateNumber = "E2E-001",
                 membershipStatus = "Activa",
                 authorizationStatus = "Autorizada"
             });
@@ -225,9 +224,7 @@ public sealed class FinalReleaseApiTests
             Assert.That(planResponse.StatusCode, Is.EqualTo(HttpStatusCode.Created));
             Assert.That(planUpdate.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(saved.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(insurance!.IsSimulated, Is.True);
-            Assert.That(insurance.CoveragePercentage, Is.EqualTo(85));
-            Assert.That(insurance.SimulationNotice, Does.Contain("ficticios"));
+            Assert.That(insurance!.CoveragePercentage, Is.EqualTo(85));
             Assert.That(planDeactivation.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(providerDeactivation.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(storedProvider, Is.Not.Null);
@@ -269,25 +266,6 @@ public sealed class FinalReleaseApiTests
         });
     }
 
-    [Test]
-    public async Task NotificationFailureIsolationKeepsAppointmentAndOutboxPending()
-    {
-        var scenario = await CreateBookedScenarioAsync(DateTimeOffset.Now.AddHours(2));
-        using var admin = await LoginAsNewUserAsync(SystemRoles.Administrador, "notificaciones");
-
-        var response = await admin.PostAsync("/api/admin/notifications/dispatch", null);
-        var summary = await response.Content.ReadFromJsonAsync<NotificationDispatchSummary>();
-        using var scope = factory.Services.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<NerqiaDbContext>();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(summary!.IsConfigured, Is.False);
-            Assert.That(dbContext.Appointments.Any(item => item.Id == scenario.AppointmentId), Is.True);
-            Assert.That(dbContext.OutboxMessages.Any(item => item.Type == "AppointmentCreated" && item.ProcessedAt == null), Is.True);
-        });
-    }
 
     private async Task<TestScenario> CreateBookedScenarioAsync(DateTimeOffset startsAt)
     {

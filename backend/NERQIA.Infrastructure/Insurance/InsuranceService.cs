@@ -10,7 +10,6 @@ namespace NERQIA.Infrastructure.Insurance;
 public sealed class InsuranceService(
     NerqiaDbContext dbContext,
     UserManager<ApplicationUser> userManager,
-    IInsuranceValidationGateway validationGateway,
     TimeProvider timeProvider) : IInsuranceService
 {
     public async Task<IReadOnlyCollection<ArsProviderSummary>> GetProvidersAsync(
@@ -23,8 +22,7 @@ public sealed class InsuranceService(
             .Select(provider => new ArsProviderSummary(
                 provider.Id,
                 provider.Name,
-                provider.IsActive,
-                provider.IsSimulated))
+                provider.IsActive))
             .ToListAsync(cancellationToken);
 
     public async Task<InsuranceResult<ArsProviderSummary>> CreateProviderAsync(
@@ -45,7 +43,6 @@ public sealed class InsuranceService(
             Name = request.Name.Trim(),
             NormalizedName = normalized,
             IsActive = true,
-            IsSimulated = true
         };
         dbContext.ArsProviders.Add(provider);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -111,14 +108,34 @@ public sealed class InsuranceService(
         bool includeInactive,
         CancellationToken cancellationToken = default)
     {
-        var rows = await PlanRows()
-            .Where(plan => includeInactive || (plan.IsActive && plan.ProviderIsActive))
-            .OrderBy(plan => plan.ArsProviderName)
-            .ThenBy(plan => plan.Name)
-            .ToListAsync(cancellationToken);
-        return rows.Select(plan => plan.ToSummary()).ToArray();
-    }
+        var query = dbContext.ArsPlans
+            .AsNoTracking()
+            .AsQueryable();
 
+        if (!includeInactive)
+        {
+            query = query.Where(plan =>
+                plan.IsActive &&
+                plan.ArsProvider.IsActive);
+        }
+
+        return await query
+            .OrderBy(plan => plan.ArsProvider.Name)
+            .ThenBy(plan => plan.Name)
+            .Select(plan => new ArsPlanSummary(
+                plan.Id,
+                plan.ArsProviderId,
+                plan.ArsProvider.Name,
+                plan.Name,
+                plan.CoveragePercentage,
+                plan.Copay,
+                plan.RequiresAuthorization,
+                plan.IsActive,
+                plan.CoverageSummary,
+                plan.SourceUrl,
+                plan.VerifiedAt))
+            .ToListAsync(cancellationToken);
+    }
     public async Task<InsuranceResult<ArsPlanSummary>> CreatePlanAsync(
         SaveArsPlanRequest request,
         CancellationToken cancellationToken = default)
@@ -161,7 +178,9 @@ public sealed class InsuranceService(
             plan.Copay,
             plan.RequiresAuthorization,
             plan.IsActive,
-            true));
+            plan.CoverageSummary,
+            plan.SourceUrl,
+            plan.VerifiedAt));
     }
 
     public async Task<InsuranceResult<ArsPlanSummary>> UpdatePlanAsync(
@@ -210,7 +229,9 @@ public sealed class InsuranceService(
             plan.Copay,
             plan.RequiresAuthorization,
             plan.IsActive,
-            true));
+            plan.CoverageSummary,
+            plan.SourceUrl,
+            plan.VerifiedAt));
     }
 
     public async Task<InsuranceResult<ArsPlanSummary>> SetPlanActiveAsync(
@@ -241,7 +262,9 @@ public sealed class InsuranceService(
             plan.Copay,
             plan.RequiresAuthorization,
             plan.IsActive,
-            true));
+            plan.CoverageSummary,
+            plan.SourceUrl,
+            plan.VerifiedAt));
     }
 
     public async Task<PatientInsuranceSummary?> GetPatientInsuranceAsync(
@@ -250,7 +273,32 @@ public sealed class InsuranceService(
     {
         var stored = await PatientInsuranceRows(patientUserId)
             .SingleOrDefaultAsync(cancellationToken);
-        return stored is null ? null : validationGateway.Validate(stored.ToSummary());
+
+        if (stored is null)
+        {
+            return null;
+        }
+
+        var coverages = await dbContext.ArsPlanCoverages
+            .AsNoTracking()
+            .Where(coverage => coverage.ArsPlanId == stored.ArsPlanId)
+            .OrderBy(coverage => coverage.Category)
+            .ThenBy(coverage => coverage.ServiceName)
+            .Select(coverage => new ArsPlanCoverageSummary(
+                coverage.Id,
+                coverage.Category,
+                coverage.ServiceName,
+                coverage.CoverageText,
+                coverage.CoveragePercentage,
+                coverage.LimitAmount,
+                coverage.LimitUnit,
+                coverage.RequiresAuthorization,
+                coverage.SourceUrl,
+                coverage.VerifiedAt,
+                coverage.SourceTag))
+            .ToListAsync(cancellationToken);
+
+        return stored.ToSummary(coverages);
     }
 
     public async Task<InsuranceResult<PatientInsuranceSummary>> SavePatientInsuranceAsync(
@@ -329,7 +377,10 @@ public sealed class InsuranceService(
             plan.Copay,
             plan.RequiresAuthorization,
             plan.IsActive,
-            plan.ArsProvider.IsActive);
+            plan.ArsProvider.IsActive,
+            plan.CoverageSummary,
+            plan.SourceUrl,
+            plan.VerifiedAt);
 
     private IQueryable<PatientInsuranceRow> PatientInsuranceRows(string? patientUserId = null)
     {
@@ -347,17 +398,21 @@ public sealed class InsuranceService(
             insurance.Id,
             insurance.PatientUserId,
             patient.FirstName + " " + patient.LastName,
+            insurance.ArsPlanId,
             insurance.ArsPlan.ArsProvider.Name,
             insurance.ArsPlan.Name,
             insurance.AffiliateNumber,
             insurance.MembershipStatus,
             insurance.ArsPlan.CoveragePercentage,
             insurance.ArsPlan.Copay,
-            insurance.AuthorizationStatus);
+            insurance.AuthorizationStatus,
+            insurance.ArsPlan.CoverageSummary,
+            insurance.ArsPlan.SourceUrl,
+            insurance.ArsPlan.VerifiedAt);
     }
 
     private static ArsProviderSummary ToSummary(ArsProvider provider) =>
-        new(provider.Id, provider.Name, provider.IsActive, provider.IsSimulated);
+        new(provider.Id, provider.Name, provider.IsActive);
 
     private static string Normalize(string value) => value.Trim().ToUpperInvariant();
 
@@ -370,7 +425,10 @@ public sealed class InsuranceService(
         decimal Copay,
         bool RequiresAuthorization,
         bool IsActive,
-        bool ProviderIsActive)
+        bool ProviderIsActive,
+        string? CoverageSummary,
+        string? SourceUrl,
+        DateOnly? VerifiedAt)
     {
         public ArsPlanSummary ToSummary() => new(
             Id,
@@ -381,22 +439,29 @@ public sealed class InsuranceService(
             Copay,
             RequiresAuthorization,
             IsActive,
-            true);
+            CoverageSummary,
+            SourceUrl,
+            VerifiedAt);
     }
 
     private sealed record PatientInsuranceRow(
         Guid Id,
         string PatientUserId,
         string PatientName,
+        Guid ArsPlanId,
         string ArsName,
         string PlanName,
         string AffiliateNumber,
         InsuranceMembershipStatus MembershipStatus,
         decimal CoveragePercentage,
         decimal Copay,
-        InsuranceAuthorizationStatus AuthorizationStatus)
+        InsuranceAuthorizationStatus AuthorizationStatus,
+        string? CoverageSummary,
+        string? SourceUrl,
+        DateOnly? VerifiedAt)
     {
-        public PatientInsuranceSummary ToSummary() => new(
+        public PatientInsuranceSummary ToSummary(
+            IReadOnlyCollection<ArsPlanCoverageSummary> coverages) => new(
             Id,
             PatientUserId,
             PatientName,
@@ -407,7 +472,9 @@ public sealed class InsuranceService(
             CoveragePercentage,
             Copay,
             AuthorizationStatus.ToString(),
-            true,
-            "Simulación académica con datos ficticios; no consulta una ARS real.");
+            CoverageSummary,
+            SourceUrl,
+            VerifiedAt,
+            coverages);
     }
 }

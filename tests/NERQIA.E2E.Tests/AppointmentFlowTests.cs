@@ -167,7 +167,6 @@ public sealed class AppointmentFlowTests
         {
             Assert.That(appointment.Status, Is.EqualTo(AppointmentStatus.Cancelada));
             Assert.That(appointment.CancelledAt, Is.Not.Null);
-            Assert.That(dbContext.OutboxMessages.Any(message => message.Payload.Contains(appointment.Id.ToString())), Is.True);
         });
     }
 
@@ -225,9 +224,9 @@ public sealed class AppointmentFlowTests
         wait.Until(current => current.PageSource.Contains("está en curso", StringComparison.Ordinal));
         driver.FindElement(By.XPath("//button[normalize-space()='Completar consulta']")).Click();
         wait.Until(current => current.FindElement(By.CssSelector("section[role='dialog']")));
-        Fill("diagnosis", "Diagnóstico E2E ficticio");
-        Fill("observations", "Observaciones E2E ficticias");
-        Fill("instructions", "Indicaciones E2E ficticias");
+        Fill("diagnosis", "Diagnóstico E2E");
+        Fill("observations", "Observaciones E2E");
+        Fill("instructions", "Indicaciones E2E");
         driver.FindElement(By.CssSelector("section[role='dialog'] button[type='submit']")).Click();
         wait.Until(current => current.PageSource.Contains("consulta fue completada", StringComparison.Ordinal));
         CaptureScreenshot("consulta-medica-completada");
@@ -236,7 +235,7 @@ public sealed class AppointmentFlowTests
         Login(patientEmail);
         wait.Until(current => current.Url.Contains("/inicio", StringComparison.Ordinal));
         driver.Navigate().GoToUrl($"{baseUrl}/historial");
-        wait.Until(current => current.PageSource.Contains("Diagnóstico E2E ficticio", StringComparison.Ordinal));
+        wait.Until(current => current.PageSource.Contains("Diagnóstico E2E", StringComparison.Ordinal));
         CaptureScreenshot("historial-paciente-desktop");
 
         await using var dbContext = CreateDbContext();
@@ -245,7 +244,7 @@ public sealed class AppointmentFlowTests
             .Select(user => user.Id)
             .SingleAsync();
         var consultation = await dbContext.Consultations.SingleAsync(item => item.PatientUserId == patientId);
-        Assert.That(consultation.Diagnosis, Is.EqualTo("Diagnóstico E2E ficticio"));
+        Assert.That(consultation.Diagnosis, Is.EqualTo("Diagnóstico E2E"));
     }
 
     [Test]
@@ -475,7 +474,7 @@ public sealed class AppointmentFlowTests
             Name = $"ARS E2E {specialtyName}",
             NormalizedName = $"ARS E2E {specialtyName}".ToUpperInvariant(),
             IsActive = true,
-            IsSimulated = true
+
         };
         var arsPlan = new ArsPlan
         {
@@ -553,11 +552,6 @@ public sealed class AppointmentFlowTests
         var providers = await dbContext.ArsProviders
             .Where(provider => providerIds.Contains(provider.Id))
             .ToListAsync();
-        var appointmentIds = appointments.Select(appointment => appointment.Id.ToString()).ToArray();
-        var outboxCandidates = await dbContext.OutboxMessages.ToListAsync();
-        var outbox = outboxCandidates
-            .Where(message => appointmentIds.Any(id => message.Payload.Contains(id, StringComparison.Ordinal)))
-            .ToArray();
         var doctors = await dbContext.Doctors.Where(doctor => userIds.Contains(doctor.UserId)).ToListAsync();
         var doctorIds = doctors.Select(doctor => doctor.Id).ToHashSet();
         var availability = await dbContext.DoctorAvailabilities
@@ -573,7 +567,6 @@ public sealed class AppointmentFlowTests
 
         dbContext.Consultations.RemoveRange(consultations);
         dbContext.PatientInsurances.RemoveRange(insurances);
-        dbContext.OutboxMessages.RemoveRange(outbox);
         dbContext.Appointments.RemoveRange(appointments);
         dbContext.DoctorAvailabilities.RemoveRange(availability);
         dbContext.DoctorSpecialties.RemoveRange(links);

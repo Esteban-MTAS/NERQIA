@@ -29,7 +29,10 @@ public sealed class SavePatientInsuranceRequest
     public string AuthorizationStatus { get; init; } = string.Empty;
 }
 
-public sealed record ArsProviderSummary(Guid Id, string Name, bool IsActive, bool IsSimulated);
+public sealed record ArsProviderSummary(
+    Guid Id,
+    string Name,
+    bool IsActive);
 
 public sealed record ArsPlanSummary(
     Guid Id,
@@ -40,7 +43,22 @@ public sealed record ArsPlanSummary(
     decimal Copay,
     bool RequiresAuthorization,
     bool IsActive,
-    bool IsSimulated);
+    string? CoverageSummary,
+    string? SourceUrl,
+    DateOnly? VerifiedAt);
+
+public sealed record ArsPlanCoverageSummary(
+    Guid Id,
+    string Category,
+    string ServiceName,
+    string CoverageText,
+    decimal? CoveragePercentage,
+    decimal? LimitAmount,
+    string? LimitUnit,
+    bool? RequiresAuthorization,
+    string SourceUrl,
+    DateOnly VerifiedAt,
+    string SourceTag);
 
 public sealed record PatientInsuranceSummary(
     Guid Id,
@@ -53,8 +71,10 @@ public sealed record PatientInsuranceSummary(
     decimal CoveragePercentage,
     decimal Copay,
     string AuthorizationStatus,
-    bool IsSimulated,
-    string SimulationNotice);
+    string? CoverageSummary,
+    string? SourceUrl,
+    DateOnly? VerifiedAt,
+    IReadOnlyCollection<ArsPlanCoverageSummary> Coverages);
 
 public sealed record InsuranceResult<T>(T? Value, string? ErrorCode)
 {

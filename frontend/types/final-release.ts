@@ -45,7 +45,6 @@ export type ArsProvider = {
   id: string;
   name: string;
   isActive: boolean;
-  isSimulated: boolean;
 };
 
 export type ArsPlan = {
@@ -57,7 +56,23 @@ export type ArsPlan = {
   copay: number;
   requiresAuthorization: boolean;
   isActive: boolean;
-  isSimulated: boolean;
+  coverageSummary: string | null;
+  sourceUrl: string | null;
+  verifiedAt: string | null;
+};
+
+export type ArsPlanCoverage = {
+  id: string;
+  category: string;
+  serviceName: string;
+  coverageText: string;
+  coveragePercentage: number | null;
+  limitAmount: number | null;
+  limitUnit: string | null;
+  requiresAuthorization: boolean | null;
+  sourceUrl: string;
+  verifiedAt: string;
+  sourceTag: string;
 };
 
 export type PatientInsurance = {
@@ -71,8 +86,10 @@ export type PatientInsurance = {
   coveragePercentage: number;
   copay: number;
   authorizationStatus: string;
-  isSimulated: boolean;
-  simulationNotice: string;
+  coverageSummary: string | null;
+  sourceUrl: string | null;
+  verifiedAt: string | null;
+  coverages: ArsPlanCoverage[];
 };
 
 export type AdminDashboard = {
@@ -103,13 +120,14 @@ export type CreateStaffUserInput = {
   role: Extract<UserRole, "Recepcionista" | "Administrador">;
 };
 
-export type NotificationDispatch = {
-  queuedReminders: number;
-  attempted: number;
-  delivered: number;
-  failed: number;
-  isConfigured: boolean;
+export type UpdateAdminUserInput = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber?: string;
+  role: UserRole;
 };
+
 
 export type ReceptionBookingCatalog = {
   specialties: BookingSpecialty[];

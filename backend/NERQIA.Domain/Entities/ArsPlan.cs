@@ -20,5 +20,13 @@ public sealed class ArsPlan
 
     public bool IsActive { get; set; } = true;
 
+    public string? CoverageSummary { get; set; }
+
+    public string? SourceUrl { get; set; }
+
+    public DateOnly? VerifiedAt { get; set; }
+
+    public ICollection<ArsPlanCoverage> Coverages { get; set; } = [];
+
     public ICollection<PatientInsurance> PatientInsurances { get; set; } = [];
 }

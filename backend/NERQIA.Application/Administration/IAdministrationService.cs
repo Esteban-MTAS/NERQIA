@@ -8,5 +8,16 @@ public interface IAdministrationService
 
     Task<AdministrationResult<AdminUserSummary>> CreateStaffUserAsync(CreateStaffUserRequest request, CancellationToken cancellationToken = default);
 
+    Task<AdministrationResult<AdminUserSummary>> UpdateUserAsync(
+        string actorUserId,
+        string userId,
+        UpdateAdminUserRequest request,
+        CancellationToken cancellationToken = default);
+
     Task<AdministrationResult<AdminUserSummary>> SetUserActiveAsync(string actorUserId, string userId, bool isActive, CancellationToken cancellationToken = default);
+
+    Task<AdministrationResult<bool>> DeleteUserAsync(
+        string actorUserId,
+        string userId,
+        CancellationToken cancellationToken = default);
 }

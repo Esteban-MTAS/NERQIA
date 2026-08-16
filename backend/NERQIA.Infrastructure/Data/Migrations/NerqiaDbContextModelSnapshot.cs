@@ -289,6 +289,10 @@ namespace NERQIA.Infrastructure.Data.Migrations
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
 
+                    b.Property<string>("CoverageSummary")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -305,6 +309,13 @@ namespace NERQIA.Infrastructure.Data.Migrations
                     b.Property<bool>("RequiresAuthorization")
                         .HasColumnType("bit");
 
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly?>("VerifiedAt")
+                        .HasColumnType("date");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ArsProviderId", "NormalizedName")
@@ -316,6 +327,66 @@ namespace NERQIA.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NERQIA.Domain.Entities.ArsPlanCoverage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ArsPlanId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<decimal?>("CoveragePercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("CoverageText")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<decimal?>("LimitAmount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(14,2)");
+
+                    b.Property<string>("LimitUnit")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool?>("RequiresAuthorization")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ServiceName")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("SourceTag")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly>("VerifiedAt")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArsPlanId")
+                        .HasDatabaseName("IX_ArsPlanCoverages_ArsPlanId");
+
+                    b.ToTable("ArsPlanCoverages", (string)null);
+                });
+
             modelBuilder.Entity("NERQIA.Domain.Entities.ArsProvider", b =>
                 {
                     b.Property<Guid>("Id")
@@ -323,9 +394,6 @@ namespace NERQIA.Infrastructure.Data.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsSimulated")
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
@@ -469,55 +537,6 @@ namespace NERQIA.Infrastructure.Data.Migrations
                     b.HasIndex("SpecialtyId");
 
                     b.ToTable("DoctorSpecialties", (string)null);
-                });
-
-            modelBuilder.Entity("NERQIA.Domain.Entities.OutboxMessage", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("Attempts")
-                        .HasColumnType("int");
-
-                    b.Property<string>("EventKey")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<DateTimeOffset?>("LastAttemptAt")
-                        .HasPrecision(0)
-                        .HasColumnType("datetimeoffset(0)");
-
-                    b.Property<string>("LastError")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasPrecision(0)
-                        .HasColumnType("datetimeoffset(0)");
-
-                    b.Property<string>("Payload")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTimeOffset?>("ProcessedAt")
-                        .HasPrecision(0)
-                        .HasColumnType("datetimeoffset(0)");
-
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("nvarchar(120)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EventKey")
-                        .IsUnique();
-
-                    b.HasIndex("ProcessedAt", "OccurredAt");
-
-                    b.ToTable("OutboxMessages", (string)null);
                 });
 
             modelBuilder.Entity("NERQIA.Domain.Entities.PatientInsurance", b =>
@@ -766,6 +785,18 @@ namespace NERQIA.Infrastructure.Data.Migrations
                     b.Navigation("ArsProvider");
                 });
 
+            modelBuilder.Entity("NERQIA.Domain.Entities.ArsPlanCoverage", b =>
+                {
+                    b.HasOne("NERQIA.Domain.Entities.ArsPlan", "ArsPlan")
+                        .WithMany("Coverages")
+                        .HasForeignKey("ArsPlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ArsPlanCoverages_ArsPlans");
+
+                    b.Navigation("ArsPlan");
+                });
+
             modelBuilder.Entity("NERQIA.Domain.Entities.Consultation", b =>
                 {
                     b.HasOne("NERQIA.Domain.Entities.Appointment", "Appointment")
@@ -858,6 +889,8 @@ namespace NERQIA.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("NERQIA.Domain.Entities.ArsPlan", b =>
                 {
+                    b.Navigation("Coverages");
+
                     b.Navigation("PatientInsurances");
                 });
 

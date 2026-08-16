@@ -121,7 +121,7 @@ public sealed class AppointmentApiTests
     }
 
     [Test]
-    public async Task ValidCancellationPreservesAppointmentAndCreatesOutboxEvent()
+    public async Task ValidCancellationPreservesAppointment()
     {
         var scenario = await CreateScenarioAsync();
         using var patient = await CreateAuthenticatedClientAsync(
@@ -138,8 +138,6 @@ public sealed class AppointmentApiTests
         using var scope = factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<NerqiaDbContext>();
         var persisted = await dbContext.Appointments.SingleAsync(item => item.Id == created.Id);
-        var outbox = await dbContext.OutboxMessages.SingleAsync(
-            message => message.Type == "AppointmentCancelled");
 
         Assert.Multiple(() =>
         {
@@ -147,8 +145,6 @@ public sealed class AppointmentApiTests
             Assert.That(cancelled!.Status, Is.EqualTo("Cancelada"));
             Assert.That(cancelled.CancelledAt, Is.Not.Null);
             Assert.That(persisted.Status, Is.EqualTo(AppointmentStatus.Cancelada));
-            Assert.That(outbox.Type, Is.EqualTo("AppointmentCancelled"));
-            Assert.That(outbox.Payload, Does.Contain(created.Id.ToString()));
         });
     }
 

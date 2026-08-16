@@ -78,6 +78,7 @@ public static class AuthenticationEndpoints
         }
 
         var result = await authenticationService.RegisterPatientAsync(request, cancellationToken);
+
         return result.ErrorCode switch
         {
             null => Results.Created("/api/auth/login", new
@@ -116,6 +117,7 @@ public static class AuthenticationEndpoints
         }
 
         var result = await authenticationService.LoginAsync(request, cancellationToken);
+
         if (!result.Succeeded || result.Ticket is null)
         {
             return Results.Problem(
@@ -138,13 +140,17 @@ public static class AuthenticationEndpoints
         CancellationToken cancellationToken)
     {
         var userId = principal.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
         if (string.IsNullOrWhiteSpace(userId))
         {
             return Results.Unauthorized();
         }
 
         var user = await authenticationService.GetUserAsync(userId, cancellationToken);
-        return user is null ? Results.Unauthorized() : Results.Ok(user);
+
+        return user is null
+            ? Results.Unauthorized()
+            : Results.Ok(user);
     }
 
     private static async Task<IResult> LogoutAsync(
@@ -157,9 +163,13 @@ public static class AuthenticationEndpoints
         var userId = principal.FindFirstValue(JwtRegisteredClaimNames.Sub);
         var sessionId = principal.FindFirstValue(JwtRegisteredClaimNames.Jti);
 
-        if (!string.IsNullOrWhiteSpace(userId) && !string.IsNullOrWhiteSpace(sessionId))
+        if (!string.IsNullOrWhiteSpace(userId)
+            && !string.IsNullOrWhiteSpace(sessionId))
         {
-            await authenticationService.LogoutAsync(userId, sessionId, cancellationToken);
+            await authenticationService.LogoutAsync(
+                userId,
+                sessionId,
+                cancellationToken);
         }
 
         httpContext.Response.Cookies.Delete(

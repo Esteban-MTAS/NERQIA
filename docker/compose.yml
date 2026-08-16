@@ -8,10 +8,9 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
+      Jwt__Key: ${NERQIA_JWT_KEY}
       Cors__AllowedOrigins__0: http://localhost:3100
       ConnectionStrings__DefaultConnection: ${NERQIA_DB_CONNECTION:-Server=host.docker.internal;Database=NERQIA_DB;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true}
-      N8n__Enabled: ${NERQIA_N8N_ENABLED:-false}
-      N8n__AppointmentWebhookUrl: http://n8n:5678/webhook/nerqia-appointments
     ports:
       - "127.0.0.1:5080:8080"
 
@@ -27,21 +26,3 @@ services:
       - api
     ports:
       - "127.0.0.1:3100:3000"
-
-  n8n:
-    profiles: ["automation"]
-    image: docker.n8n.io/n8nio/n8n@sha256:f69bad7a699300702af665b9f13fc67455b93c9fb9174bca6c37f3d4a47b8583
-    environment:
-      GENERIC_TIMEZONE: America/La_Paz
-      TZ: America/La_Paz
-      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
-      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
-      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
-    ports:
-      - "127.0.0.1:5678:5678"
-    volumes:
-      - n8n_data:/home/node/.n8n
-      - ../n8n/workflows:/workflows:ro
-
-volumes:
-  n8n_data:

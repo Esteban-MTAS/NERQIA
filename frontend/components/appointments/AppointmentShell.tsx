@@ -71,7 +71,7 @@ export function AppointmentShell({ allowedRole, children }: AppointmentShellProp
     Paciente: [
       { href: "/citas", label: "Mis citas" },
       { href: "/historial", label: "Historial" },
-      { href: "/seguro", label: "ARS simulada" },
+      { href: "/seguro", label: "Mi ARS" },
     ],
     Medico: [{ href: "/agenda", label: "Agenda médica" }],
     Recepcionista: [{ href: "/recepcion", label: "Recepción" }],
@@ -81,7 +81,7 @@ export function AppointmentShell({ allowedRole, children }: AppointmentShellProp
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
-        <AuthBrand compact />
+      <AuthBrand compact href="/inicio" />
         <nav aria-label="Navegación de citas">
           {links[allowedRole].map((link) => (
             <Link

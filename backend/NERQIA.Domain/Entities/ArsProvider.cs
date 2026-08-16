@@ -10,7 +10,6 @@ public sealed class ArsProvider
 
     public bool IsActive { get; set; } = true;
 
-    public bool IsSimulated { get; set; } = true;
 
     public ICollection<ArsPlan> Plans { get; set; } = [];
 }

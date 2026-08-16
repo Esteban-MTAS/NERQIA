@@ -9,10 +9,10 @@ import type {
   ClinicalHistoryItem,
   CompleteConsultationInput,
   CreateStaffUserInput,
-  NotificationDispatch,
   PatientInsurance,
   ReceptionAppointment,
   RescheduleInput,
+  UpdateAdminUserInput,
 } from "@/types/final-release";
 
 export class FinalReleaseApiError extends Error {
@@ -82,6 +82,22 @@ export const getReceptionDoctors = (specialtyId: string) =>
 export const getReceptionSlots = (doctorId: string, date: string) =>
   request<AvailabilitySlot[]>(`/api/reception/booking/availability${query({ doctorId, date })}`);
 
+export const getReceptionArsProviders = () =>
+  request<ArsProvider[]>("/api/reception/insurance/providers");
+export const getReceptionArsPlans = (providerId = "") =>
+  request<ArsPlan[]>(`/api/reception/insurance/plans${query({ providerId })}`);
+export const getReceptionPatientInsurance = (patientUserId: string) =>
+  request<PatientInsurance | null>(`/api/reception/insurance/patients/${encodeURIComponent(patientUserId)}`);
+export const saveReceptionPatientInsurance = (patientUserId: string, input: {
+  arsPlanId: string;
+  affiliateNumber: string;
+  membershipStatus: string;
+  authorizationStatus: string;
+}) => request<PatientInsurance>(`/api/reception/insurance/patients/${encodeURIComponent(patientUserId)}`, {
+  method: "PUT",
+  body: JSON.stringify(input),
+});
+
 export const startConsultation = (appointmentId: string) =>
   request<{ appointmentId: string; status: string }>(`/api/doctor/appointments/${appointmentId}/start-consultation`, { method: "PATCH" });
 export const completeConsultation = (appointmentId: string, input: CompleteConsultationInput) =>
@@ -100,10 +116,21 @@ export const getAdminUsers = (role = "", search = "") =>
   request<AdminUser[]>(`/api/admin/users${query({ role, search })}`);
 export const createStaffUser = (input: CreateStaffUserInput) =>
   request<AdminUser>("/api/admin/users", { method: "POST", body: JSON.stringify(input) });
+export const updateAdminUser = (userId: string, input: UpdateAdminUserInput) =>
+  request<AdminUser>(`/api/admin/users/${encodeURIComponent(userId)}`, {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+
 export const setAdminUserActive = (userId: string, isActive: boolean) =>
   request<AdminUser>(`/api/admin/users/${encodeURIComponent(userId)}/active`, {
     method: "PATCH",
     body: JSON.stringify({ isActive }),
+  });
+
+export const deleteAdminUser = (userId: string) =>
+  request<void>(`/api/admin/users/${encodeURIComponent(userId)}`, {
+    method: "DELETE",
   });
 export const getAdminAppointments = (date = "", search = "") =>
   request<ReceptionAppointment[]>(`/api/admin/appointments${query({ date, search })}`);
@@ -147,7 +174,5 @@ export const savePatientInsurance = (patientUserId: string, input: {
   method: "PUT",
   body: JSON.stringify(input),
 });
-export const dispatchNotifications = () =>
-  request<NotificationDispatch>("/api/admin/notifications/dispatch", { method: "POST" });
 
 export type { Appointment };

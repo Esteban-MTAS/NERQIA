@@ -1,16 +1,23 @@
-# Docker de NERQIA
+# Docker - NERQIA
 
-La configuración base contiene frontend y API. El servicio n8n está aislado bajo el perfil opcional `automation` y no contiene workflows funcionales. Su imagen está fijada por digest para que el entorno sea reproducible; las actualizaciones deben revisarse y aplicarse deliberadamente.
+La configuración Docker contiene los componentes principales de NERQIA:
 
-SQL Server permanece en la instalación local existente para evitar duplicar o modificar un servicio funcional. La integración completa API-SQL se valida localmente con autenticación integrada de Windows.
+- ASP.NET Core API
+- Next.js frontend
 
-Los contenedores Linux necesitan una cadena de conexión explícita para consultar SQL Server en el host. Si se requiere esa validación, copiar `.env.example` a `.env` y configurar localmente una credencial de desarrollo; `docker/.env` está excluido de Git.
+## Ejecución
 
-Comandos:
+Definir una clave JWT segura antes de iniciar:
 
 ```powershell
-docker compose -f docker/compose.yml config
-docker compose -f docker/compose.yml build api frontend
-docker compose -f docker/compose.yml up api frontend
-docker compose -f docker/compose.yml --profile automation up n8n
+$env:NERQIA_JWT_KEY="CLAVE_SEGURA_DE_AL_MENOS_32_CARACTERES"
+docker compose -f docker\compose.yml config
+docker compose -f docker\compose.yml build
+docker compose -f docker\compose.yml up
 ```
+
+API: http://localhost:5080
+
+Frontend: http://localhost:3100
+
+Health: http://localhost:5080/api/health

@@ -23,7 +23,7 @@ async function readProblem(response: Response, fallback: string) {
   try {
     problem = (await response.json()) as ApiProblem;
   } catch {
-    // The fallback below remains intentionally generic.
+    // Se utiliza el mensaje genérico definido por el consumidor.
   }
 
   throw new AuthApiError(
@@ -96,7 +96,9 @@ export async function verifyRoleAccess(role: UserRole) {
 }
 
 export async function logout() {
-  const response = await authFetch("/api/auth/logout", { method: "POST" });
+  const response = await authFetch("/api/auth/logout", {
+    method: "POST",
+  });
 
   if (!response.ok && response.status !== 401) {
     await readProblem(response, "No fue posible cerrar la sesión.");

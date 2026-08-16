@@ -20,13 +20,13 @@ public sealed class NerqiaDbContext(
 
     public DbSet<Appointment> Appointments => Set<Appointment>();
 
-    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
-
     public DbSet<Consultation> Consultations => Set<Consultation>();
 
     public DbSet<ArsProvider> ArsProviders => Set<ArsProvider>();
 
     public DbSet<ArsPlan> ArsPlans => Set<ArsPlan>();
+
+    public DbSet<ArsPlanCoverage> ArsPlanCoverages => Set<ArsPlanCoverage>();
 
     public DbSet<PatientInsurance> PatientInsurances => Set<PatientInsurance>();
 
@@ -155,20 +155,6 @@ public sealed class NerqiaDbContext(
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        builder.Entity<OutboxMessage>(entity =>
-        {
-            entity.ToTable("OutboxMessages");
-            entity.HasKey(message => message.Id);
-            entity.Property(message => message.OccurredAt).HasPrecision(0);
-            entity.Property(message => message.ProcessedAt).HasPrecision(0);
-            entity.Property(message => message.LastAttemptAt).HasPrecision(0);
-            entity.Property(message => message.Type).HasMaxLength(120).IsRequired();
-            entity.Property(message => message.EventKey).HasMaxLength(200).IsRequired();
-            entity.Property(message => message.Payload).IsRequired();
-            entity.Property(message => message.LastError).HasMaxLength(1000);
-            entity.HasIndex(message => message.EventKey).IsUnique();
-            entity.HasIndex(message => new { message.ProcessedAt, message.OccurredAt });
-        });
 
         builder.Entity<Consultation>(entity =>
         {
@@ -219,11 +205,62 @@ public sealed class NerqiaDbContext(
             entity.Property(plan => plan.NormalizedName).HasMaxLength(120).IsRequired();
             entity.Property(plan => plan.CoveragePercentage).HasPrecision(5, 2);
             entity.Property(plan => plan.Copay).HasPrecision(12, 2);
+            entity.Property(plan => plan.CoverageSummary).HasMaxLength(500);
+            entity.Property(plan => plan.SourceUrl).HasMaxLength(500);
+            entity.Property(plan => plan.VerifiedAt).HasColumnType("date");
             entity.HasIndex(plan => new { plan.ArsProviderId, plan.NormalizedName }).IsUnique();
             entity.HasOne(plan => plan.ArsProvider)
                 .WithMany(provider => provider.Plans)
                 .HasForeignKey(plan => plan.ArsProviderId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<ArsPlanCoverage>(entity =>
+        {
+            entity.ToTable("ArsPlanCoverages");
+            entity.HasKey(coverage => coverage.Id);
+
+            entity.Property(coverage => coverage.Category)
+                .HasMaxLength(80)
+                .IsRequired();
+
+            entity.Property(coverage => coverage.ServiceName)
+                .HasMaxLength(160)
+                .IsRequired();
+
+            entity.Property(coverage => coverage.CoverageText)
+                .HasMaxLength(600)
+                .IsRequired();
+
+            entity.Property(coverage => coverage.CoveragePercentage)
+                .HasPrecision(5, 2);
+
+            entity.Property(coverage => coverage.LimitAmount)
+                .HasPrecision(14, 2);
+
+            entity.Property(coverage => coverage.LimitUnit)
+                .HasMaxLength(100);
+
+            entity.Property(coverage => coverage.SourceUrl)
+                .HasMaxLength(500)
+                .IsRequired();
+
+            entity.Property(coverage => coverage.VerifiedAt)
+                .HasColumnType("date")
+                .IsRequired();
+
+            entity.Property(coverage => coverage.SourceTag)
+                .HasMaxLength(80)
+                .IsRequired();
+
+            entity.HasIndex(coverage => coverage.ArsPlanId)
+                .HasDatabaseName("IX_ArsPlanCoverages_ArsPlanId");
+
+            entity.HasOne(coverage => coverage.ArsPlan)
+                .WithMany(plan => plan.Coverages)
+                .HasForeignKey(coverage => coverage.ArsPlanId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_ArsPlanCoverages_ArsPlans");
         });
 
         builder.Entity<PatientInsurance>(entity =>

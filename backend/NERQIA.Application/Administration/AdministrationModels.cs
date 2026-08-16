@@ -32,6 +32,19 @@ public sealed class CreateStaffUserRequest
     public string Role { get; init; } = string.Empty;
 }
 
+public sealed class UpdateAdminUserRequest
+{
+    public string FirstName { get; init; } = string.Empty;
+
+    public string LastName { get; init; } = string.Empty;
+
+    public string Email { get; init; } = string.Empty;
+
+    public string? PhoneNumber { get; init; }
+
+    public string Role { get; init; } = string.Empty;
+}
+
 public sealed record AdministrationResult<T>(T? Value, string? ErrorCode)
 {
     public bool Succeeded => ErrorCode is null;

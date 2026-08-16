@@ -40,7 +40,7 @@ const roleExperience: Record<
     eyebrow: "Espacio administrativo",
     title: "Acceso administrativo verificado",
     description:
-      "Supervisa usuarios, pacientes, médicos, especialidades, citas, ARS simulada y automatizaciones desde un panel central.",
+      "Supervisa usuarios, pacientes, médicos, especialidades, citas, ARS, seguros y automatizaciones desde un panel central.",
   },
 };
 
@@ -121,7 +121,7 @@ export default function ProtectedHomePage() {
   return (
     <main className={styles.page}>
       <nav className={styles.navbar} aria-label="Navegación principal">
-        <AuthBrand compact />
+        <AuthBrand compact href="/inicio" />
         <div className={styles.account}>
           <div>
             <strong>{`${user.firstName} ${user.lastName}`}</strong>
@@ -191,14 +191,24 @@ export default function ProtectedHomePage() {
             </article>
           ) : null}
           {user.role === "Recepcionista" ? (
-            <article className={styles.card}>
-              <p>Recepción</p>
-              <h2>Llegadas y citas</h2>
-              <span>Consulta la agenda operativa y actualiza estados sin acceder a información clínica.</span>
-              <Link className={styles.adminLink} href="/recepcion">
-                Abrir recepción
-              </Link>
-            </article>
+            <>
+              <article className={styles.card}>
+                <p>Recepción</p>
+                <h2>Llegadas y citas</h2>
+                <span>Consulta la agenda operativa y actualiza estados sin acceder a información clínica.</span>
+                <Link className={styles.adminLink} href="/recepcion">
+                  Abrir recepción
+                </Link>
+              </article>
+              <article className={styles.card}>
+                <p>ARS</p>
+                <h2>ARS del paciente</h2>
+                <span>Busca al paciente por su cita y registra o actualiza su ARS y plan de salud.</span>
+                <Link className={styles.adminLink} href="/recepcion/ars">
+                  Gestionar ARS
+                </Link>
+              </article>
+            </>
           ) : null}
         </div>
       </section>

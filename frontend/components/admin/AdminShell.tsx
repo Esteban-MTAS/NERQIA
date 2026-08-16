@@ -82,7 +82,7 @@ export function AdminShell({ children }: AdminShellProps) {
   return (
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
-        <AuthBrand compact />
+       <AuthBrand compact href="/admin" />
         <div className={styles.sectionLabel}>Administración</div>
         <nav className={styles.navigation} aria-label="Administración médica">
           {links.map((link) => (

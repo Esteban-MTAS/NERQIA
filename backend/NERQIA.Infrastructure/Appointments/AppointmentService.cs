@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Data;
-using System.Text.Json;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -116,11 +115,6 @@ public sealed class AppointmentService(
                 return AppointmentResult<AppointmentSummary>.Failure("invalid_specialty");
             }
 
-            var notificationData = await GetNotificationDataAsync(
-                patientUserId,
-                request.DoctorId,
-                request.SpecialtyId,
-                cancellationToken);
 
             var occupied = await dbContext.Appointments.AnyAsync(
                 appointment => appointment.DoctorId == request.DoctorId
@@ -147,22 +141,6 @@ public sealed class AppointmentService(
                 CreatedAt = now
             };
             dbContext.Appointments.Add(appointment);
-            dbContext.OutboxMessages.Add(CreateOutboxMessage(
-                "AppointmentCreated",
-                $"appointment:{appointment.Id}:created",
-                now,
-                new
-                {
-                    appointmentId = appointment.Id,
-                    appointment.PatientUserId,
-                    appointment.DoctorId,
-                    appointment.SpecialtyId,
-                    appointment.StartsAt,
-                    notificationData.PatientName,
-                    notificationData.PatientPhone,
-                    notificationData.DoctorName,
-                    notificationData.SpecialtyName
-                }));
 
             try
             {
@@ -224,30 +202,8 @@ public sealed class AppointmentService(
         }
 
         var cancelledAt = timeProvider.GetUtcNow();
-        var notificationData = await GetNotificationDataAsync(
-            appointment.PatientUserId,
-            appointment.DoctorId,
-            appointment.SpecialtyId,
-            cancellationToken);
         appointment.Status = AppointmentStatus.Cancelada;
         appointment.CancelledAt = cancelledAt;
-        dbContext.OutboxMessages.Add(CreateOutboxMessage(
-            "AppointmentCancelled",
-            $"appointment:{appointment.Id}:cancelled",
-            cancelledAt,
-            new
-            {
-                appointmentId = appointment.Id,
-                appointment.PatientUserId,
-                appointment.DoctorId,
-                appointment.SpecialtyId,
-                appointment.StartsAt,
-                cancelledAt,
-                notificationData.PatientName,
-                notificationData.PatientPhone,
-                notificationData.DoctorName,
-                notificationData.SpecialtyName
-            }));
 
         await dbContext.SaveChangesAsync(cancellationToken);
         if (transaction is not null)
@@ -516,28 +472,6 @@ public sealed class AppointmentService(
             appointment.StartsAt = slot.StartsAt;
             appointment.EndsAt = slot.EndsAt;
             appointment.RescheduledAt = now;
-            var notificationData = await GetNotificationDataAsync(
-                appointment.PatientUserId,
-                appointment.DoctorId,
-                appointment.SpecialtyId,
-                cancellationToken);
-            dbContext.OutboxMessages.Add(CreateOutboxMessage(
-                "AppointmentRescheduled",
-                $"appointment:{appointment.Id}:rescheduled:{Guid.NewGuid():N}",
-                now,
-                new
-                {
-                    appointmentId = appointment.Id,
-                    appointment.PatientUserId,
-                    appointment.DoctorId,
-                    appointment.SpecialtyId,
-                    appointment.StartsAt,
-                    rescheduledAt = now,
-                    notificationData.PatientName,
-                    notificationData.PatientPhone,
-                    notificationData.DoctorName,
-                    notificationData.SpecialtyName
-                }));
 
             try
             {
@@ -739,40 +673,6 @@ public sealed class AppointmentService(
     private static bool IsUniqueConstraintViolation(DbUpdateException exception) =>
         exception.InnerException is SqlException { Number: 2601 or 2627 };
 
-    private static OutboxMessage CreateOutboxMessage(
-        string type,
-        string eventKey,
-        DateTimeOffset occurredAt,
-        object payload) => new()
-        {
-            Id = Guid.NewGuid(),
-            OccurredAt = occurredAt,
-            Type = type,
-            EventKey = eventKey,
-            Payload = JsonSerializer.Serialize(payload)
-        };
-
-    private async Task<NotificationData> GetNotificationDataAsync(
-        string patientUserId,
-        Guid doctorId,
-        Guid specialtyId,
-        CancellationToken cancellationToken) =>
-        await (
-            from patient in dbContext.Users.AsNoTracking()
-            from doctor in dbContext.Doctors.AsNoTracking()
-                .Where(item => item.Id == doctorId)
-            join doctorUser in dbContext.Users.AsNoTracking()
-                on doctor.UserId equals doctorUser.Id
-            from specialty in dbContext.Specialties.AsNoTracking()
-                .Where(item => item.Id == specialtyId)
-            where patient.Id == patientUserId
-            select new NotificationData(
-                patient.FirstName + " " + patient.LastName,
-                patient.PhoneNumber,
-                doctorUser.FirstName + " " + doctorUser.LastName,
-                specialty.Name))
-            .SingleAsync(cancellationToken);
-
     private static string ToDisplayStatus(AppointmentStatus status) => status switch
     {
         AppointmentStatus.EnConsulta => "En consulta",
@@ -808,9 +708,4 @@ public sealed class AppointmentService(
         DateTimeOffset EndsAt,
         AppointmentStatus Status);
 
-    private sealed record NotificationData(
-        string PatientName,
-        string? PatientPhone,
-        string DoctorName,
-        string SpecialtyName);
 }
